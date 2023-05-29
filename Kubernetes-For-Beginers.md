@@ -93,3 +93,81 @@
   install it as it is.  It will work the same as it is working on the dev environment as the ops team hasn't made any changes in it.
 - This gives a guarantee that the image will work the same way in any docker.
 - So like this way developer and operation teams work hand in hand and it is called the DevOps team.
+
+### Install Docker 
+- Login to Linux terminal or VM with root user
+- Run the command - 'apt-get install docker.io' to install the docker
+- To verify run the below commands:
+   - docker version
+   - docker run hello-world
+   - docker run docker/whalesay cowsay boo
+
+## Container Orchestration
+- We have seen that we can run the single instance by running the simple docker run command but it will be the single instance on the single host.
+- What happens if the number of users increases then that single instance is not able to handle the load and we need to deploy multiple instances by 
+  running the 'docker run command multiple times.
+- This is what we need to do manually and also we need to keep watch on the load and performance and need to increase the instance as required.
+- What if the host is not accessible or destroyed then the containers of that host also get inaccessible or destroyed. To resolve this issue we need to 
+  keep one dedicated engineer to keep an eye on this who can check performance and health and also can take action in such a situation.
+- But when we have large no of apps of 1000's containers then this resolution is also not possible. Then we can build some script that can help in this 
+  type of situation.
+- container orchestration is just a solution for that. It is the solution that consists of a set of tools & scripts that can help host containers in a 
+  production environment.
+- Typically containers consist of multiple docker hosts so even if one host fails application is still accessible to others.
+- container orchestration allows you to create 1000's of instance of your application with a single command: 'docker service create replicas=1000 nodejs'
+  Some orchestration helps you to scale your instance automatically when the user increases and scale down when the user decreases also helps to add some 
+  additional hosts.
+- It will also support for advance networking between this container across the different hosts.
+- Also provide support for sharing the same storage between hosts.
+- Multiple solutions available: 1. Docker Swarm, 2. Kubernetes from Google, and 3. mesos.
+
+### Advantages of container orchestration
+- Application is highly available now as hardware failure not brings your application down because you are running multiple instances running on different nodes.
+- user traffic is load balanced across various containers.
+- When demand increases increase the instances seamlessly within a matter of seconds.
+
+- And this is Kubernetes, it is the container orchestration technology used to orchestrate the deployment and management of 100's of 1000's of 
+  containers in a clustered environment.
+
+***
+## Kubernetes architecture
+- Before setting up the Kubernetes architecture lets understand some basic concepts. These are the terms that come across while configuring the 
+  Kubernetes architecture.
+
+### Nodes:
+- a node is a machine physical or virtual on which Kubernetes is installed.
+- a node is a worker machine that is where containers are launched by Kubernetes. 
+- Nodes are also known as minions in the past.
+- What if the node on which the application is running fails then our application comes down? So we need to have more than one node.
+
+### Cluster
+- A cluster is a set of nodes grouped together. So this way if one node is failed even though your application will be accessible from the other nodes.
+- Multiple nodes help for sharing the loads as well.
+
+### Master
+- Now we're having the cluster but who is responsible for managing the cluster?
+- Where is the information about members of the cluster stored?
+- How are the nodes monitored?
+- When a node fails how do you move the workload of the field node to another worker node?
+- That's where the Master comes in.
+- The Master is another node with Kubernetes installed in it and is configured as a Master.
+- The master watches over the nodes in the cluster and is responsible for the actual orchestration of
+- containers on the worker nodes.
+
+### Components
+- When you install Kubernetes on a system, you're actually installing the following components. 
+- An API server and etcd service, a kubelet service, a Container Runtime, Controllers, and Schedulers. The API servers act as the front end for 
+  Kubernetes. The users, management devices, and command line interfaces, all talk to the API server to interact with the Kubernetes cluster. 
+- Next is the etcd key store. etcd is a distributed reliable key-value store used by Kubernetes to store all data used to manage the cluster.
+- Think of it this way. When you have multiple nodes and multiple Masters in your cluster, etcd stores all that information on all the nodes in the 
+  cluster in a distributed manner. etcd is responsible for implementing locks within the cluster to ensure that there are no conflicts between the 
+  Masters. 
+- The Scheduler is responsible for distributing work or containers across multiple nodes. It looks for newly created containers and assigns them to 
+  nodes.
+- The controllers are the brain behind orchestration. They are responsible for noticing and responding when nodes, containers, or endpoints go down.
+  The controllers make decisions to bring up new containers in such cases. The Container Runtime is the underlying software that is used to run 
+  containers.  
+- In our case, it happens to be Docker. But there are other options as well.
+- And finally, Kubelet is the agent that runs on each node in the cluster. The agent is responsible for making sure that the containers are running on 
+  the nodes as expected.
+- So far

@@ -135,16 +135,22 @@
   Kubernetes architecture.
 
 ### Nodes:
+ ![nodes](https://github.com/007chiragshah/Kubernetes/assets/131476637/6eeda610-ba78-4d87-897e-0f6a802ac499)
+
 - a node is a machine physical or virtual on which Kubernetes is installed.
 - a node is a worker machine that is where containers are launched by Kubernetes. 
 - Nodes are also known as minions in the past.
 - What if the node on which the application is running fails then our application comes down? So we need to have more than one node.
 
 ### Cluster
+![cluster](https://github.com/007chiragshah/Kubernetes/assets/131476637/31d55664-2229-4153-9c9f-c30f1d66275d)
+
 - A cluster is a set of nodes grouped together. So this way if one node is failed even though your application will be accessible from the other nodes.
 - Multiple nodes help for sharing the loads as well.
 
 ### Master
+![Master](https://github.com/007chiragshah/Kubernetes/assets/131476637/0f5d4111-df3a-48f6-9bc2-b6810bf7c355)
+
 - Now we're having the cluster but who is responsible for managing the cluster?
 - Where is the information about members of the cluster stored?
 - How are the nodes monitored?
@@ -155,6 +161,8 @@
 - containers on the worker nodes.
 
 ### Components
+![components](https://github.com/007chiragshah/Kubernetes/assets/131476637/abc62820-3fa3-48bd-9e02-ccc5bfe25dc7)
+
 - When you install Kubernetes on a system, you're actually installing the following components. 
 - An API server and etcd service, a kubelet service, a Container Runtime, Controllers, and Schedulers. The API servers act as the front end for 
   Kubernetes. The users, management devices, and command line interfaces, all talk to the API server to interact with the Kubernetes cluster. 
@@ -170,4 +178,38 @@
 - In our case, it happens to be Docker. But there are other options as well.
 - And finally, Kubelet is the agent that runs on each node in the cluster. The agent is responsible for making sure that the containers are running on 
   the nodes as expected.
-- So far
+
+### Master V/S Nodes
+![Master_vs_nodes](https://github.com/007chiragshah/Kubernetes/assets/131476637/ed9c81f0-c463-4e22-8110-6972a0b315a0)
+
+- So far we saw two types of servers. Master and Worker and a set of components that make up Kubernetes. But how are these components distributed across 
+  different types of servers?
+- In other words, how does one server become a master and the other the slave? The worker node or minion as it is also known is where the containers are 
+  hosted. 
+- For example, Docker containers. And to run Docker containers on a system, we need container runtime installed and that's where the container runtime 
+  falls. 
+- In this case, it happens to be Docker. This doesn't have to be Docker. There are other container runtime alternatives available such as Rocket or Cryo.
+  But throughout this course, we are going to use Docker as our container runtime engine.
+- The master server has the kube API server and that is what makes it a master. Similarly, the worker nodes have the kubelet agent that is responsible 
+  for interacting with a master to provide health information about the worker node and carry out actions requested by the Master on the worker nodes.
+- All the information gathered is stored in a key-value store on the master. The key value store is based on the popular etcd framework as we just 
+  discussed.
+- The master also has the control manager and the Scheduler.
+- There are other components as well. But we will stop there for now. The reason we went through this is to understand what components constitute the 
+  master and worker nodes. This will help us install and configure the right components on different systems when we set up our infrastructure. 
+
+### Kubectl
+![kubectl](https://github.com/007chiragshah/Kubernetes/assets/131476637/8b191761-a819-4495-9703-06c3c41d6c3c)
+
+- And finally, we also need to learn a little bit about one of the command line utilities known as the kube command line tool or kubectl or kube control 
+  as it is also called.
+- The kubectl tool is used to deploy and manage applications on a Kubernetes cluster. To get cluster information, to get the status of other nodes in the 
+  cluster, and manage many other things.
+- The kubectl run command is used to deploy an application on the cluster.
+- The kubectl cluster-info command is used to view information about the cluster
+- and the kubectl get nodes command is used to list all the nodes part of the cluster.
+- That's all we need to know for now and we will keep learning more commands throughout this course.
+- We will explore more commands with kubectl when we learn the associated concepts.
+- For now, just remember the run cluster info and get nodes command and that will help us get through the first
+
+few laps.

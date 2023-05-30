@@ -290,13 +290,132 @@
 
 - Let us now look at how to deploy pods.
 - Earlier, we learned about the Kube Control Run command.
-- What this command really does is it deploys a Docker container by creating a pod. So it first creates a pod automatically and deploys an - - instance of the Nginx docker image. But where does it get the application image from?
+- What this command really does is it deploys a Docker container by creating a pod. So it first creates a pod automatically and deploys an - - - instance of the Nginx docker image. But where does it get the application image from?
 - For that you need to specify the image name using the image parameter. The application image.
 - In this case, the Nginx image is downloaded from the Docker Hub Repository.
 - Docker Hub, as we discussed, is a public repository where latest Docker images of various applications are stored.
 - You could configure Kubernetes to pull the image from the public Docker hub or a private repository within the organization.
-- Now that we have a pod created, how do we see the list of pods available? The kube control get Pods Command helps us see the list of pods in    our cluster.
+- Now that we have a pod created, how do we see the list of pods available? The kube control get Pods Command helps us see the list of pods in         our cluster.
 - In this case, we see the pod is in a container creating state and soon changes to a running state when it is actually running.
 - Also remember that we haven't really talked about the concepts on how a user can access the Nginx web server.
 - And so in the current state, we haven't made the web server accessible to external users.
-- You can access it internally from the node, but for now we will just see how to deploy a pod and later in a later lecture, once we learn        about networking and services, we will get to know how to make this service accessible to end users.
+- You can access it internally from the node, but for now we will just see how to deploy a pod and later in a later lecture, once we learn           about networking and services, we will get to know how to make this service accessible to end users.
+
+### How to create node?
+- In this demo, we're going to deploy a pod in our mini cube cluster.
+- As we discussed, a pod is the most basic and the smallest unit in Kubernetes.
+- So we will use the cube color command line utility to interact with the Kubernetes cluster.
+- Now, if you followed our demo earlier of deploying a cluster using mini cube, then you already have the cube command line utility configured to work with the cluster.
+- We will run the command kubectl run nginx, which is the name of the pod  followed by the --image=nginx.
+
+ ![kubectl_pod](https://github.com/007chiragshah/Kubernetes/assets/131476637/e27f52c8-0745-464b-8ca8-25c803568a0f)
+
+- Now here is where we specify the Docker image to be used. While the pod name could be anything, the image name has to be the name of an  image available at Docker Hub or any other container registry.
+- You can additionally specify a tag for the image name or a different address to an image hosted on another registry.
+- If the image is hosted in a place that's other than Docker Hub.
+- So once we run this command, we see a port by the name and X has been created and you can check the status using the Q to get Pods command.
+- Now here you can see the column name, which is nginx, the status is running and we see that there is a ready column which shows the number of containers in a ready state.
+- We also see if the container has restarted since it was created and how long has the pod been running? We can get more information related to the pod by running the cube kettle.
+- Describe Pod nginx Command and you'll notice that this provides a lot more information as compared to the get command.
+
+![nod_describe](https://github.com/007chiragshah/Kubernetes/assets/131476637/a3a213e8-459e-47bc-8438-c076f9e7d273)
+
+- So for example, the name of the pod is nginx. It shows any labels that has been assigned to this pod.
+- So this was created by default when we ran the run command. It shows when it was started.
+- It shows the node that is that it is assigned to along with the IP address of the node.
+- So in this case, we just have a single node cluster set up using mini cube and the node name is Mini Cube and that is the IP address of this worker node. Secondly, it also shows the IP address of the port itself.
+- So in this case, the port is assigned an IP of one 72.16, 0.3.
+- We'll cover more about the IP addresses of the port later in the networking section.
+- Now, moving on, we can see that it displays information related to the container. So we know that there is a single container which uses the image nginx. If there were multiple containers, we would list them here.
+- we will get explaination about creating a port with multiple containers in the upcoming lectures. But here we can also see that the nginx image was pulled from Docker Hub, and if you scroll all the way to the bottom, you'll see additional information called events. And here you see the list of events that occurred since the port was created.
+- It went through multiple stages before it started.
+- We can see that the port was assigned to the mini cube node.
+- If there were multiple nodes you would see which node the port was assigned to here.
+- And then it entered the pulling phase where the engine X image was pulled down from Docker Hub successfully, and then the container called nginX was created and started.
+- Now there is one other command that we can use to check the status of the port, and that is the same command as before.
+![kubectl_wide](https://github.com/007chiragshah/Kubernetes/assets/131476637/a3c25dc7-73e9-4a6c-b403-9b23e34d56cf)
+
+- The code will get port command, but with the dash wide option and this provides additional information such as the node where the port is running and the IP address of the port as well.
+- So this is the internal IP address of the port itself.
+- So each port gets an internal IP of its own within the within the Kubernetes cluster. But more on that later.
+
+***
+# YAML Introduction
+## What is YAML?
+![yaml](https://github.com/007chiragshah/Kubernetes/assets/131476637/3a13bc13-758e-47bb-ab23-0a6e5445ad2a)
+
+- A YAML file is used to represent data. This case configuration data here is a quick comparison of sample data in three different formats.
+- The one on the left is XML where we display a list of servers and their information the same data is represented in Json format in the   middle and finally in YAML format to the right.
+- Take a minute to compare the three formats. Let's take a close look at YAML.
+
+## YAML
+![YAAML](https://github.com/007chiragshah/Kubernetes/assets/131476637/83b6b506-6e3b-4249-aae9-9fcf6333749d)
+
+- If you take the data in its simplest form such as key value pair. This is how you would define it in YAML .Key and value separated by a colon.
+- The keys are fruit, vegetable, liquid and meat and the values are Apple, carrot, water and chicken.
+- Remember you must have a space followed by a colon Differentiating the key and the value.
+- Let's take a look at how an array is represented.
+- We would like to list some fruits and vegetables.
+- We would say fruits followed by a colon on the next line Enter each item with a dash in the front.
+- The dash indicates that it's an element of an array.
+- How about a dictionary? A dictionary is a set of properties grouped together under an item.
+- Here we try to represent nutritional information of two fruits The calories, fat and carbs are different for each fruit Notice the blank space before each item.
+- You must have equal number of blank spaces before the properties of a single item So they are all aligned together.
+
+## Spaces
+![spaces](https://github.com/007chiragshah/Kubernetes/assets/131476637/cf5423f7-43c6-4550-b5ef-e733538b853e)
+
+- Let's take a closer look at spaces in YAML. Here we have a dictionary representing the nutrition information of banana.
+- The total amount of calories fat and carbs are shown.
+- Notice the number of spaces before each property that indicates these key value pairs fall within banana But what if we had extra spaces for fat and carbs then they will fall under calories and thus become properties of calories Which doesn't make any sense.
+- This will result in a syntax error which will tell you that mapping values are not allowed here because calories already have a value set which is 105.
+- You can either set a direct value or a hash map You cannot have both.
+- So the number of spaces before each property is key in YAML. You must ensure you're in the right form to represent your data correctly.
+
+## YAML - ADVANCED
+![YAML_Advance](https://github.com/007chiragshah/Kubernetes/assets/131476637/812fd02b-020d-462f-bf0b-4cde624bb666)
+
+
+- Let's take it to another level you can have a list containing dictionaries containing list.
+- In this case I have a list of fruits and the elements of the list are banana and grape. But each of these elements are further dictionaries containing nutrition information.
+
+## Dictionary vs List vs List of Dictionaries
+### Dictionary
+![dictionary](https://github.com/007chiragshah/Kubernetes/assets/131476637/b53a50d9-0584-4386-b0c7-b6fc0e48263e)
+
+- First of all, it is important to understand that all of what we discussed so far such as XML, JSON or YAML are used to represent data.
+- It could be data about an organization and all of its employees and their personal details or it could be data about a school and all of its students and their grades or it could be data about an automobile manufacturing company and all of its cars and its details. It could be anything.
+- Let's take an example of a car.
+- A car is a single object and it has properties such as color, model, transition and price, to store different information or properties of a single object.
+- We use a dictionary in this simple dictionary.
+- I have properties of the card defined in a key: value format. This need not be as simple as this.
+- For example in case we need to split the model further into model, name and make either you could then represent this as a dictionary within another dictionary.
+- In this case the single value of model is now replaced by a small dictionary with two properties name and year.
+- So this is a dictionary within another dictionary.
+
+### List
+![List](https://github.com/007chiragshah/Kubernetes/assets/131476637/c4403fd0-dedd-4ad7-9e29-cee843d7d027)
+
+- Lets say we would like to store the name of six cars.
+- The names are formed by the color and the model of the car to store this, we would use a list or an array as it is multiple items of the same type of object since we are only storing the names we have a single list of strings.
+
+### List of dictionary
+![list_dict](https://github.com/007chiragshah/Kubernetes/assets/131476637/aab93e69-8014-4a65-b82c-ceee730a969c)
+
+- What if we would like to store all information about each car.
+- Everything that we listed before such as the color model transition and price we will then modify the array from a list of strings to a list of dictionaries.
+- So we expand each item in the array and replace the name with the dictionary we built earlier.
+- This way we are able to represent all information about multiple cars in a single YAML file using a list of dictionaries.
+
+- So that's the difference between a dictionary, list and list of dictionaries.
+
+### YAML Notes
+![YAML_Notes](https://github.com/007chiragshah/Kubernetes/assets/131476637/bdab8740-9245-46a5-897c-ca8bc04aa63f)
+
+- Dictionary is an unordered collection whereas lists are ordered collection. So what does that mean, The two dictionaries that you see here have the same properties for banana.
+- However you can see that the order of properties fat and carbs do not match in the first dictionary fat is defined before carbs and in the second dictionary carbs comes first followed by fat, but that doesn't really matter.
+- The properties can be defined in any order but the two dictionaries will still be the same.
+- As long as the values of each property match. This is not the same for lists or arrays. Arrays are ordered collection.
+- So the order of items matter the tool list shown are not the same because apple and banana are in different positions.
+- This is something to keep in mind while working with data structures.
+- Also remember any line beginning with a hash is automatically ignored and considered as a comment.

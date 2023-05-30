@@ -210,6 +210,77 @@
 - and the kubectl get nodes command is used to list all the nodes part of the cluster.
 - That's all we need to know for now and we will keep learning more commands throughout this course.
 - We will explore more commands with kubectl when we learn the associated concepts.
-- For now, just remember the run cluster info and get nodes command and that will help us get through the first
+- For now, just remember the run cluster info and get nodes command and that will help us get through the first few laps.
 
-few laps.
+***
+# Kubernetes Concepts
+## Pods:
+![pods](https://github.com/007chiragshah/Kubernetes/assets/131476637/f67039cf-fe6e-478d-bcab-595173c23801)
+
+- Before we head into understanding pods, we would like to assume that the following have been set up already.
+- At this point, we assume that the application is already developed and built into Docker images and  it is available on a Docker repository like Docker 
+  Hub. So Kubernetes can pull it down.
+- We also assume that the Kubernetes cluster has already been set up and is working. This could be a single-node setup or a multi-node setup that doesn't 
+  matter.
+- All the services need to be in a running state.
+- As we discussed before with Kubernetes, our ultimate aim is to deploy our application in the form of containers on a set of machines that are 
+  configured as worker nodes in a cluster.
+- However, Kubernetes does not deploy containers directly on the worker nodes. The containers are encapsulated into a Kubernetes object known as pods.
+- A pod is a single instance of an application.
+- A pod is the smallest object that you can create in Kubernetes.
+- Here we see the simplest of simplest cases where you have a single node Kubernetes cluster with a single instance of your application running in a 
+  single Docker container encapsulated in a pod.
+
+![Multiple_Nodes](https://github.com/007chiragshah/Kubernetes/assets/131476637/f65d78a4-26af-4aff-97fc-8184759542b1)
+
+- What if the number of users accessing your application increase and you need to scale your application?
+- You need to add additional instances of your web application to share the load.
+- Now, where would you spin up additional instances?
+- Do we bring up new container instances within the same pod? No. We create a new pod altogether with a new instance of the same application.
+- As you can see, we now have two instances of our web application running on two separate pods on the same Kubernetes system or Node.
+- What if the user base further increases and your current node has no sufficient capacity? Well, then you can always deploy additional pods on a new 
+  a node in the cluster.
+- You will have a new node added to the cluster to expand the cluster's physical capacity.
+- So what I'm trying to illustrate in this slide is that pods usually have a 1 to 1 relationship with containers running your application to scale up, 
+  you create new pods and to scale down you delete existing pods. You do not add additional containers to an existing pod to scale your application.
+- Also, if you're wondering how we implement all of this and how we achieve load balancing between the containers, etc. We will get into all of that in a 
+  later lecture. For now, we are only trying to understand the basic concepts.
+
+### Multi-Container pods
+![Multi-container_pods](https://github.com/007chiragshah/Kubernetes/assets/131476637/604eeaaf-fb1c-4efe-81f9-b75532003581)
+
+- We just said that pods usually have a 1 to 1 relationship with the containers, but are we restricted to having a single container in a single pod? No. 
+  A single pod can have multiple containers except for the fact that they're usually not multiple containers of the same kind.
+- As we discussed earlier, if our intention was to scale our application, then we would need to create additional pods.
+- But sometimes you might have a scenario where you have a helper container that might be doing some kind of supporting tasks for our web application, 
+  such as processing user-entered data processing a file uploaded by the user, etc.
+- And you want these helper containers to live alongside your application container?
+- In that case, you can have both of these containers part of the same pod so that when a new application the container is created, the helper is also 
+  created. And when it dies, the helper also dies since they are part of the same pod.
+- The two containers can also communicate with each other directly by referring to each other as local hosts since they share the same network space. 
+  Plus, they can easily share the same storage space as well.
+- We could take another shot at understanding pods from a different angle.
+- Let's for a moment keep Kubernetes out of our discussion and talk about simple Docker containers.
+- Let's assume we were developing a process or a script to deploy our application on a Docker host.
+
+![pods_with_docker](https://github.com/007chiragshah/Kubernetes/assets/131476637/a48451f4-f2d4-42b5-876b-19d574d08b6d)
+
+- Then we would first simply deploy our application using a simple Docker run Python app command, the application runs fine and our users are able to 
+  access it.
+- When the load increases, we deploy more instances of our application by running the Docker run commands many more times.
+- This works fine and we are all happy now. Sometime in the future, our application is further developed, undergo architectural changes, and grow and 
+  gets complex.
+- We now have a new helper container that helps our web application by processing or fetching data from elsewhere. These helper containers maintain a 1 
+  to 1 relationship with our application container and thus needs to communicate with the application containers directly and access data from those 
+  containers.
+- For this, we need to maintain a map of what app and helper containers are connected to each other. We would need to establish network connectivity 
+  between these containers, ourselves using links and custom networks.
+- We would need to create shareable volumes and share them among the containers. We would need to maintain a map of that as well. And most importantly, 
+  we would need to monitor the state of the application container. And when it dies, manually kill the helper container as well as it's no longer 
+  required. When a new container is deployed, we would need to deploy the new helper container with pods.
+- Kubernetes does all of this for us automatically.
+- We just need to define what containers a pod consists of and the containers in a pod by default will have access to the same storage, the same network 
+  namespace, and the same fate as in they will be created together and destroyed together.
+- Even if our application didn't happen to be so complex and we could live with a single container, Kubernetes still requires you to create pods, but 
+  this is good in the long run as your application is now equipped for architectural changes and scale in the future.
+- However, also note that multi Containers ports are a rare use case and we're going to stick to single containers per pod in this course.

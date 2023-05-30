@@ -284,3 +284,19 @@
 - Even if our application didn't happen to be so complex and we could live with a single container, Kubernetes still requires you to create pods, but 
   this is good in the long run as your application is now equipped for architectural changes and scale in the future.
 - However, also note that multi Containers ports are a rare use case and we're going to stick to single containers per pod in this course.
+
+### Kubectl
+![kubectl](https://github.com/007chiragshah/Kubernetes/assets/131476637/69594456-0580-4e31-bded-8b4d28857f24)
+
+- Let us now look at how to deploy pods.
+- Earlier, we learned about the Kube Control Run command.
+- What this command really does is it deploys a Docker container by creating a pod. So it first creates a pod automatically and deploys an - - instance of the Nginx docker image. But where does it get the application image from?
+- For that you need to specify the image name using the image parameter. The application image.
+- In this case, the Nginx image is downloaded from the Docker Hub Repository.
+- Docker Hub, as we discussed, is a public repository where latest Docker images of various applications are stored.
+- You could configure Kubernetes to pull the image from the public Docker hub or a private repository within the organization.
+- Now that we have a pod created, how do we see the list of pods available? The kube control get Pods Command helps us see the list of pods in    our cluster.
+- In this case, we see the pod is in a container creating state and soon changes to a running state when it is actually running.
+- Also remember that we haven't really talked about the concepts on how a user can access the Nginx web server.
+- And so in the current state, we haven't made the web server accessible to external users.
+- You can access it internally from the node, but for now we will just see how to deploy a pod and later in a later lecture, once we learn        about networking and services, we will get to know how to make this service accessible to end users.

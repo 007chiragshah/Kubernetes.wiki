@@ -501,7 +501,7 @@
 - What containers are part of it and what are the events associated with that part?
 
 ***
-## Replicaset Controllers
+## Replication Controllers and ReplicaSets
 
 - Controllers are the brain behind Kubernetes. They are the processes that monitor Kubernetes objects and respond accordingly.
 - In this lecture, we will discuss one controller in particular, and that is the replication controller.
@@ -538,7 +538,7 @@
 - There are minor differences in the way each works and we will look at that in a bit.
 - As such, we will try to stick to replica sets in all of our demos and implementations going forward.
 
-### How to create Replica Controller
+### Replication Controller
 ![RC_Creation](https://github.com/007chiragshah/Kubernetes/assets/131476637/78525f41-e785-4cc9-9dfb-180a9824cac3)
 
 - Let us now look at how we create a replication controller.
@@ -570,14 +570,127 @@
 - The replication controller is created. When the replication controller is created, it first creates the part using the part definition template as many 
   as required, which is three In this case, to view the list of created replication controllers, run the 'kubectl get replicationController' command and you will see the replication controller listed.
 
-We can also see the desired number of replicas or pods, the current number of replicas, and how many
+- We can also see the desired number of replicas or pods, the current number of replicas, and how many of them are ready in the output.
+- If you would like to see the pods that were created by the replication controller, run the 'kubectl get Pods' command and you will see three pods running.
+- Note that all of them are starting with the name of the replication controller, which is my AB dash
+- RC, indicating that they are all created automatically by the replication controller.
 
-of them are ready in the output.
+### Replicaset Controller
+![replicaset](https://github.com/007chiragshah/Kubernetes/assets/131476637/921cd25e-dd6c-4cf0-adf0-01a21f3d2bb3)
 
-If you would like to see the pods that were created by the replication controller, run the Cube CTL
+- It is very similar to a replication controller as usual.
+- First we have API version kind metadata and spec. The API version though is a bit different.
+- It is apps/v1, which is different from what we had before for application controller, which was just v1.
+- If you get this wrong, you are likely to get an error that would say no match for kind replica set because the specified Kubernetes API  
+  version has no support for replica set.
+- The kind would be replica set and we add name and labels in the metadata.
+- The specification section looks very similar to a replication controller.
+- It has a template section where we provide pod definition as before and we have a number of replicas which is set to three.
+- However, there is one major difference between replication controller and replica set. Replica set requires a selector definition.
+- The selector section helps the replica set identify what pods fall under it.
+- But why would you have to specify what parts fall under it if you have provided the contents of the definition file itself in the template?
+- It's because replica set can also manage pods that were not created as pods of the replica set creation. Say for example, the reports 
+  created before the creation of the replica set that match labels specified in the selector.
+- The replica set will also take those pods into consideration when creating the replicas.
+- But before we get into that, I would like to mention that the selector is one of the major differences between replication controller and 
+  replica set.
+- The selector is not a required field in case of a replication controller, but it is still available when you skip it, as we did in the 
+  previous slide.
+- It assumes it to be the same as the labels provided in the pods definition file.
+- In case of replica set, a user input is required for this property and it has to be written in the form of match labels as shown here.
+- The match labels selector simply matches the labels specified under it to the labels on the pod.
+- The replica set selector also provides many other options for matching labels that were not available in a replication controller.
+- And as always, to create a replica set, run the cube CTL, create command providing the definition file as input and to see the created   
+  replicas run the 'kubectl get replicaset' command to get list of pods.
+- Simply run the 'kubectl get pods' command.
 
-get Pods command and you will see three pods running.
+### Labels and Selectors
+![Labels_Selector](https://github.com/007chiragshah/Kubernetes/assets/131476637/1b70f824-0ce7-42b6-914a-ef830ab6cba4)
 
-Note that all of them are starting with the name of the replication controller, which is my AB dash
+- Let us look at a simple scenario.
+- Say we deployed three instances of our front end web application as three parts.
+- We would like to create a replication controller or replica set to ensure that we have three active Pods at any time. And yes, that is one 
+  of the use case of replica sets.
+- You can use it to monitor existing Pods if you have them already created as it is in this example.
+- In case they were not created, the replica set will create them for you.
+- The role of the replica set is to monitor the pods and if any of them were to fail deploy new ones.
+- The replica set is in fact a process that monitors the Pods.
+- Now how does the replica set know what Pods to monitor? There could be hundreds of other parts in the cluster running different applications
+- This is where labeling our pods during creation comes in handy. We could now provide these labels as a filter for replica set.
+- Under the selector section we use the match labels filter and provide the same label that we used while creating the pods.
+- This way the replica set knows which pods to monitor.
+- The same concept of labels and selectors is used in many other places throughout Kubernetes.
+- Now, let me ask you a question along the same lines in the replica set specification section.
+- We learned that there are three sections template replicas and the selector, we need three replicas and we have updated our selector based 
+  on our discussion in the previous slide.
+- Say, for instance, we have the same scenario as in the previous slide where we have three existing Pods that were created already and we 
+  need to create a replica set to monitor the parts to ensure there are a minimum of three running at all times when the replication 
+  controller is created.
+- It is not going to deploy a new instance of POD as three of them with matching labels are already created.
+- In that case, do we really need to provide a template section in the replica set specification since we are not expecting the replica set to 
+  create a new pod on deployment? Yes, we do.
+- Because in case one of the paths were to fail in the future, the replica set needs to create a new one to maintain the desired number of 
+  pods. And for the replica set to create a new pod, the template definition section is required.
 
-RC, indicating that they are all created automatically by the replication controller.
+### Scale
+![Scale](https://github.com/007chiragshah/Kubernetes/assets/131476637/c937ed5c-1b68-4c23-9bee-2a36a450a3d8)
+
+- Let's now look at how we scale the replica set.
+- Say we started with three replicas and the future. We decided to scale to six.
+- How do we update our replica set to scale to six replicas? Well, there are multiple ways to do it.
+  1. Update the number of replicas in the definition file to six.
+     Then run the 'kubectl replace -f replicaset_filename.yaml' command and that will update the replica set to have six replicas.
+  2. Run the 'kubectl scale --replicas=6 -f replicaset_filename.yaml' command. Use the replicas parameter to provide the new number of 
+     replicas and specify the same file as input.
+  3. Run the 'kubectl scale --replicas=6 replicaset myapp-replicaset' You may either input the definition file or provide the replica set name
+     in the type name format.
+- However, remember that using the file name as input will not result in the number of replicas being updated automatically in the file.
+- In other words, the number of replicas in the replica set definition file will still be three, even though you scaled your replica set to
+  have six replicas using the cube control scale command and the file as input.
+- There are also options available for automatically scaling the replica set based on load, but that is an advanced topic and we will discuss 
+  it at a later time.
+
+***
+## Deployments
+![Deployment](https://github.com/007chiragshah/Kubernetes/assets/131476637/6622617c-f7c2-4554-a07a-4dfb4b64e698)
+
+- we will discuss about Kubernetes deployments. For a minute, let us forget about pods and replica sets and other Kubernetes concepts and talk 
+  about how you might want to deploy your application in a production environment.
+- Say for example you have a web server that needs to be deployed in a production environment.
+- You need not one but many such instances of the web server running. For obvious reasons.
+- Secondly, whenever newer versions of application builds become available on the docker registry, you would like to upgrade your docker 
+  instances seamlessly.
+- However, when you upgrade your instances you do not want to upgrade all of them at once as we just did.
+- This may impact users accessing your applications so you might want to upgrade them one after the other and that kind of upgrade is known as 
+  rolling updates.
+- Suppose one of the upgrades you performed resulted in an unexpected error and you're asked to undo the recent change, you would like to be 
+  able to roll back the changes that were recently carried out.
+- Finally say for example you would like to make multiple changes to your environment such as upgrading the underlying Web Server versions as
+  well as scaling your environment and also modifying the resource allocations etc.
+- You do not want to apply each change immediately after the command is run, instead you like to apply a pause to your environment, make the 
+  changes and then resumes so that all the changes are rolled out together.
+- All of these capabilities are available with the Kubernetes deployments. So far in this course. We discussed about pods which deploy single 
+  instances of our application such as the web application. in this case. Each container is encapsulated in pods.
+- Multiple such pods are deployed using replication controllers or replica sets and then comes deployment which is a Kubernetes object that 
+  comes higher in the hierarchy, the deployment provides us with the capability to upgrade the underlying instances seamlessly using rolling 
+  updates.
+- Undo changes and pause and resume changes as required.
+
+### How to create deployment?
+![deployement_create](https://github.com/007chiragshah/Kubernetes/assets/131476637/ac87b140-e9f0-4108-8c23-ff6533c2f3cc)
+
+- As with the previous components we first create the deployment definition file, the contents of the deployment definition file are exactly 
+  similar to the replica set definition file, except for the kind which is now going to be deployment.
+- If we walk through the contents of the file it has an API version which is apps/v1, metadata which has a name and labels and a spec that has 
+  a template, replicas and selector.
+- The template has a pod definition inside it once the file is ready run the 'kubectl create' command and specify the deployment definition 
+  file. Then run the 'kubectl get deployments' command to see the newly created deployment. 
+- The deployment automatically creates a replica set.
+- So if you run the 'kubectl get replica set' command you will be able to see a new replica set in the name of the deployment.
+- The replica sets ultimately create pods. So if you run the kubectl get pods command.
+- You will be able to see the pod with the name of the deployment and the replica set so far there hasn't been much of a difference between 
+  replica set and deployments, except for the fact that deployment created a new Kubernetes object called deployments.
+- We will see how to take advantage of the deployment using the use cases we discussed in the previous slide in the upcoming lectures.
+- And one more note before we end this lecture to see all the created objects at once run the 'kubectl get all' command and in this case we 
+  can see that the deployment was created and then we have the replica set followed by three parts that were created as part of the 
+  deployment.

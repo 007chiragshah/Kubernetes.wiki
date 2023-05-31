@@ -359,15 +359,17 @@
 - We would say fruits followed by a colon on the next line Enter each item with a dash in the front.
 - The dash indicates that it's an element of an array.
 - How about a dictionary? A dictionary is a set of properties grouped together under an item.
-- Here we try to represent nutritional information of two fruits The calories, fat and carbs are different for each fruit Notice the blank space before each item.
-- You must have equal number of blank spaces before the properties of a single item So they are all aligned together.
+- Here we try to represent the nutritional information of two fruits The calories, fat, and carbs are different for each fruit Notice the blank space 
+  before each item.
+- You must have an equal number of blank spaces before the properties of a single item So they are all aligned together.
 
 ## Spaces
 ![spaces](https://github.com/007chiragshah/Kubernetes/assets/131476637/cf5423f7-43c6-4550-b5ef-e733538b853e)
 
 - Let's take a closer look at spaces in YAML. Here we have a dictionary representing the nutrition information of banana.
 - The total amount of calories fat and carbs are shown.
-- Notice the number of spaces before each property that indicates these key value pairs fall within banana But what if we had extra spaces for fat and carbs then they will fall under calories and thus become properties of calories Which doesn't make any sense.
+- Notice the number of spaces before each property that indicates these key value pairs fall within banana But what if we had extra spaces for fat and 
+  carbs then they will fall under calories and thus become properties of calories Which doesn't make any sense.
 - This will result in a syntax error which will tell you that mapping values are not allowed here because calories already have a value set which is 105.
 - You can either set a direct value or a hash map You cannot have both.
 - So the number of spaces before each property is key in YAML. You must ensure you're in the right form to represent your data correctly.
@@ -377,20 +379,24 @@
 
 
 - Let's take it to another level you can have a list containing dictionaries containing list.
-- In this case I have a list of fruits and the elements of the list are banana and grape. But each of these elements are further dictionaries containing nutrition information.
+- In this case I have a list of fruits and the elements of the list are banana and grape. But each of these elements are further dictionaries containing 
+  nutrition information.
 
 ## Dictionary vs List vs List of Dictionaries
 ### Dictionary
 ![dictionary](https://github.com/007chiragshah/Kubernetes/assets/131476637/b53a50d9-0584-4386-b0c7-b6fc0e48263e)
 
-- First of all, it is important to understand that all of what we discussed so far such as XML, JSON or YAML are used to represent data.
-- It could be data about an organization and all of its employees and their personal details or it could be data about a school and all of its students and their grades or it could be data about an automobile manufacturing company and all of its cars and its details. It could be anything.
+- First of all, it is important to understand that all of what we discussed so far such as XML, JSON, or YAML are used to represent data.
+- It could be data about an organization and all of its employees and their personal details or it could be data about a school and all of its students 
+  and their grades or it could be data about an automobile manufacturing company and all of its cars and its details. It could be anything.
 - Let's take an example of a car.
-- A car is a single object and it has properties such as color, model, transition and price, to store different information or properties of a single object.
+- A car is a single object and it has properties such as color, model, transition, and price, to store different information or properties of a single 
+  object.
 - We use a dictionary in this simple dictionary.
 - I have properties of the card defined in a key: value format. This need not be as simple as this.
-- For example in case we need to split the model further into model, name and make either you could then represent this as a dictionary within another dictionary.
-- In this case the single value of model is now replaced by a small dictionary with two properties name and year.
+- For example, in case we need to split the model further into model, name, and make either you could then represent this as a dictionary within another 
+  dictionary.
+- In this case, the single value of the model is now replaced by a small dictionary with two properties name and year.
 - So this is a dictionary within another dictionary.
 
 ### List
@@ -403,7 +409,8 @@
 ![list_dict](https://github.com/007chiragshah/Kubernetes/assets/131476637/aab93e69-8014-4a65-b82c-ceee730a969c)
 
 - What if we would like to store all information about each car.
-- Everything that we listed before such as the color model transition and price we will then modify the array from a list of strings to a list of dictionaries.
+- Everything that we listed before such as the color model transition and price we will then modify the array from a list of strings to a list of 
+  dictionaries.
 - So we expand each item in the array and replace the name with the dictionary we built earlier.
 - This way we are able to represent all information about multiple cars in a single YAML file using a list of dictionaries.
 
@@ -412,8 +419,10 @@
 ### YAML Notes
 ![YAML_Notes](https://github.com/007chiragshah/Kubernetes/assets/131476637/bdab8740-9245-46a5-897c-ca8bc04aa63f)
 
-- Dictionary is an unordered collection whereas lists are ordered collection. So what does that mean, The two dictionaries that you see here have the same properties for banana.
-- However you can see that the order of properties fat and carbs do not match in the first dictionary fat is defined before carbs and in the second dictionary carbs comes first followed by fat, but that doesn't really matter.
+- Dictionary is an unordered collection whereas lists are ordered collection. So what does that mean, The two dictionaries that you see here have the 
+  same properties for bananas.
+- However, you can see that the order of properties fat and carbs do not match in the first dictionary fat is defined before carbs and in the second 
+  dictionary carbs comes first followed by fat, but that doesn't really matter.
 - The properties can be defined in any order but the two dictionaries will still be the same.
 - As long as the values of each property match. This is not the same for lists or arrays. Arrays are ordered collection.
 - So the order of items matter the tool list shown are not the same because apple and banana are in different positions.
@@ -486,7 +495,89 @@
             creates the pod.
 
 - Once we create the pod How do you see it? Use the 'kubectl get pods' command to see a list of pods available.
-- In this case it's just want to see detailed information about the pod. Run the 'kubectl Describe pod pod_name' command.
+- In this case, it's just want to see detailed information about the pod. Run the 'kubectl Describe pod pod_name' command.
 - This will tell you information about the part when it was created.
-- What labels are assigned to it.
-- What containers are part of it and the events associated with that part.
+- What labels are assigned to it?
+- What containers are part of it and what are the events associated with that part?
+
+***
+## Replicaset Controllers
+
+- Controllers are the brain behind Kubernetes. They are the processes that monitor Kubernetes objects and respond accordingly.
+- In this lecture, we will discuss one controller in particular, and that is the replication controller.
+- So why do we need a replication controller?
+- There are mainly two reasons why we need a replication controller
+  1. High Availability:
+     ![replication_controller](https://github.com/007chiragshah/Kubernetes/assets/131476637/5a2f244e-71e5-43f3-935b-d39728fb3e00)
+
+   - Let's go back to our first scenario where we had a single pod running our application.
+   - What if, for some reason our application crashes and the pot fails, users will no longer be able to access our application?
+   - To prevent users from losing access to our application, we would like to have more than one instance or pot running at the same time.
+   - That way, if one fails, we still have our application running on the other one.
+   - The replication controller helps us run multiple instances of a single pot in the Kubernetes cluster, thus providing high availability.
+   - So does that mean you can't use a replication controller if you plan to have a single pod? No. Even if you have a single pod, the replication 
+     a controller can help by automatically bringing up a new pod when the existing one fails.
+   - Thus, the replication controller ensures that the specified number of pods are running at all times, even if it's just one or 100.
+  
+  2. Load Balancing:
+     ![Load_Balancing](https://github.com/007chiragshah/Kubernetes/assets/131476637/d07a35e5-377a-4ebd-b045-8d0a193e9701)
+  
+   - Another reason we need a replication controller is to create multiple ports to share the load across them.
+   - For example, in this simple scenario, we have a single pod serving a set of users.
+   - When the number of users increases, we deploy additional POD to balance the load across the two pods.
+   - If the demand further increases and if we were to run out of resources on the first node, we could deploy additional parts across the other nodes in 
+     the cluster.
+   - As you can see, the replication controller spans across multiple nodes in the cluster.
+   - It helps us balance the load across multiple paths on different nodes as well as scale our application when the demand increases. 
+
+- It's important to note that there are two similar terms replication controller and replica set.
+- Both have the same purpose, but they are not the same.
+- The replication controller is the older technology that is being replaced by a replica set.
+- A replica set is the new recommended way to set up replication. However, whatever we discussed in the previous few slides remain applicable to both of 
+  these technologies.
+- There are minor differences in the way each works and we will look at that in a bit.
+- As such, we will try to stick to replica sets in all of our demos and implementations going forward.
+
+### How to create Replica Controller
+![RC_Creation](https://github.com/007chiragshah/Kubernetes/assets/131476637/78525f41-e785-4cc9-9dfb-180a9824cac3)
+
+- Let us now look at how we create a replication controller.
+- As with the previous lecture, we start by creating a replication controller definition file.
+- We will name it rc dash definition dot yaml.
+- As with any Kubernetes definition file, we have four sections the API version, kind, metadata and spec.
+- The API version is specific to what we are creating.
+- In this case, the Replication controller is supported in Kubernetes API version V1.
+- So we will set it as V1, the kind, as we know is a replication controller.
+- Under metadata, we will add a name and we will call it my AB dash RC, and we will also add a few labels, app and type and assign values to them.
+- So far it has been very similar to how we created a pod in the previous section.
+- The next is the most crucial part of the definition file and that is the specification written as spec.
+- For any Kubernetes definition file The spec section defines what's inside the object we are creating.
+- In this case, we note that the replication controller creates multiple instances of a part. But what part?
+- We create a template section under spec to provide a pod template to be used by the replication controller to create replicas.
+- Now, how do we define the pod template? It's not that hard because we have already done that in the previous exercise. Remember, we created a pod 
+  definition file in the previous exercise. We could reuse the contents of the file to populate the template section. Move all the contents of the pod 
+  definition file into the template section of the replication controller, except for the first few lines which are API version and kind.
+- Remember, whatever we move must be under the template section, meaning they should be intended to the right and have more spaces before them than the 
+  template line itself. They should be children of the template section.
+- Looking at our file now, we now have two metadata sections. One is for the replication controller and another for the pod. And we have two spec 
+  sections, one for each.
+- We have nested two definition files together, the replication controller being the parent and the pod the definition being the child.
+- Now there is something still missing. We haven't mentioned how many replicas we need in the replication controller for that.
+- Add another property to the spec called replicas and input the number of replicas you need under it.
+- Remember that the template and replicas are direct children of spec sections, so they are siblings and must be on the same vertical line, which means 
+  having an equal number of spaces before them.
+- Once the file is ready, run the 'kubectl create' command and input the file using the dash F parameter.
+- The replication controller is created. When the replication controller is created, it first creates the part using the part definition template as many 
+  as required, which is three In this case, to view the list of created replication controllers, run the 'kubectl get replicationController' command and you will see the replication controller listed.
+
+We can also see the desired number of replicas or pods, the current number of replicas, and how many
+
+of them are ready in the output.
+
+If you would like to see the pods that were created by the replication controller, run the Cube CTL
+
+get Pods command and you will see three pods running.
+
+Note that all of them are starting with the name of the replication controller, which is my AB dash
+
+RC, indicating that they are all created automatically by the replication controller.

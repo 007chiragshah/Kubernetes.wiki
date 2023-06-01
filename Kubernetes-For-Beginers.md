@@ -694,3 +694,145 @@
 - And one more note before we end this lecture to see all the created objects at once run the 'kubectl get all' command and in this case we 
   can see that the deployment was created and then we have the replica set followed by three parts that were created as part of the 
   deployment.
+
+### Deployments - Update and Rollback
+![deployment_rollout](https://github.com/007chiragshah/Kubernetes/assets/131476637/2cb67aeb-9193-4733-ab63-a73ae741b8c9)
+
+- Before we look at how we upgrade our application, let's try to understand rollout and versioning in a deployment.
+- When you first create a deployment, it triggers a rollout, a new rollout creates a new deployment revision. Let's call it revision one.
+- In the future when the application is upgraded, meaning when the container version is updated to a new one, a new rollout is triggered and a 
+  new deployment revision is created named Revision two.
+- This helps us keep track of the changes made to our deployment and enables us to roll back to a previous version of deployment if necessary.
+- You can see the status of your rollout by running the command 'kubectl rollout status deployment/deployment_name'.
+- To see the revisions and history of rollout run, the 'kubectl rollout history deployment/deployment_name'.
+- And this will show you the revisions and history of our deployment.
+
+### Deployment Strategies
+![deployment_stratagy](https://github.com/007chiragshah/Kubernetes/assets/131476637/90ae155d-46fe-48e9-ae60-bdf4ba6c0d06)
+
+- There are two types of deployment strategies: 1. Recreate Strategy, and 2. Rolling Update Strategy
+  1. Recreate Strategy:
+     - Say, for example, you have five replicas of your web application instance deployed.
+     - So in this way to upgrade these to a newer version is to destroy all of these and then create newer versions of application instances, 
+       meaning first destroy the five running instances, and then deploy five new instances of the new application version.
+     - The problem with this, as you can imagine, is that during the period after the older versions are down and before any newer version is 
+       up, the application is down and inaccessible to users.
+     - This strategy is known as the recreate strategy and thankfully this is not the default deployment strategy.
+
+  2. Rolling Update Strategy:
+     - In this strategy is where we do not destroy all of them at once.
+     - Instead, we take down the older version and bring up a newer version one by one.
+     - This way the application never goes down and the upgrade is seamless.
+     - Remember, if you do not specify a strategy while creating the deployment, it will assume it to be rolling Update.
+     - In other words, rolling update is the default deployment strategy.
+
+### How to update deployment?
+![deployment_update](https://github.com/007chiragshah/Kubernetes/assets/131476637/a032c24c-0f85-4c72-afd3-e24af7f53be0)
+
+- How exactly do you update your deployment?
+- When I say update, it could be different things, such as updating your application version by updating the version of Docker containers 
+ used, updating their labels or updating the number of replicas, etc.
+- Since we already have a deployment definition file, it is easy for us to modify this file once we make the necessary changes.
+- We run the 'Kubectl apply' command to apply the changes.
+- A new rollout is triggered and a new revision of the deployment is created.
+- But there is another way to do the same thing. You could use the 
+  'Kubectl set image deployment/deployment_name \pod-container_name=new_image_name' command to update the image of your application.
+- But remember, doing it this way will result in the deployment definition file having a different configuration.
+- So you must be careful when using the same definition file to make changes in the future.
+
+### Difference between Recreate and Rolling Update
+![difference](https://github.com/007chiragshah/Kubernetes/assets/131476637/4ab0de98-7a4a-417d-998a-ba4a6e0c48ec)
+
+- The difference between the recreate and rolling update strategies can also be seen when you view the deployments in detail Run the command 
+  'kubectl describe deployment' command to see the detailed information regarding the deployments.
+- You will notice when the recreate strategy was used, the events indicate that the old replica set was scaled down to zero first and then the 
+  new replica set scaled up to five.
+- However, when the rolling update strategy was used, the old replica set was scaled down one at a time, simultaneously scaling up the new 
+  replica set one at a time.
+
+### Upgrades
+![Upgrades](https://github.com/007chiragshah/Kubernetes/assets/131476637/5bc90835-1827-40b7-9eb9-6653995bf721)
+
+- Let's look at how a deployment performs an upgrade under the hood.
+- When a new deployment is created, say, to deploy five replicas, it first creates a replica set automatically, which in turn creates the 
+  number of pods required to meet the number of replicas.
+- When you upgrade your application, as we saw in the previous slide, the Kubernetes deployment object creates a new replica set.
+- Under the hood and starts deploying the containers there at the same time taking down the pods in the old replica set following a rolling 
+  update strategy.
+- This can be seen when you try to list the replica sets using the 'kubectl get replicasets' command.
+- Here we see the old replica set with zero pods and the new replica set with five pods.
+
+### Rollback
+![rollback](https://github.com/007chiragshah/Kubernetes/assets/131476637/321ad67b-cb48-4587-bcd3-49b64e098f58)
+
+- Say, for instance, once you upgrade your application, you realize something isn't very right.
+- Something's wrong with the new version of build you use to upgrade. So you would like to roll back your update.
+- Kubernetes deployments allow you to roll back to a previous revision to undo a change.
+- Run the 'Kubectl, roll out, undo command followed by the name of the deployment.
+- The deployment will then destroy the pods in the new replica set and bring the older ones up in the old replica set and your application is 
+  back to its older format.
+- When you compare the output of the 'kubectl get replicasets' command before and after the rollback, you will be able to notice this 
+  difference before the rollback.
+- The first replica set had zero pods and new replica set had five pods and this is reversed after the rollback is finished.
+
+***
+# Networking in Kubernetes
+![kubernetes_network](https://github.com/007chiragshah/Kubernetes/assets/131476637/eb574e91-9796-462c-b06f-0dddf8bfd4d4)
+
+- Let us look at the very basics of networking in Kubernetes. We will start with a single node, Kubernetes cluster.
+- The node has an IP address, Say it is 192.168.1.2
+- In this case, this is the IP address we use to access the Kubernetes node, SSH into it, etc..
+- On a side note, remember, if you're using a mini cube setup, then I'm talking about the IP address of the mini cube virtual machine inside 
+  your hypervisor.
+- Your laptop may be having a different IP like one 182.168.1.10
+- So it's important to understand how your VMs are set up. So on the single node Kubernetes cluster, we have created a single pod.
+- As you know, a pod hosts a container, unlike in the Docker world where an IP address is always assigned to a Docker container.
+- In the Kubernetes world, the IP address is assigned to a pod. Each pod in the Kubernetes gets its own internal IP address.
+- In this case, it's in the range ten point to 44 series, and the IP assigned to the pod is 10.240.0.2.
+- So how is it getting this IP address? When Kubernetes is initially configured?
+- We create an internal private network with the address 10.244.0.0 and all the ports are attached to it.
+- When you deploy multiple pods, they all get a separate IP assigned from this network.
+- The pods can communicate to each other through this IP, but accessing the other parts using this internal IP address may not be a good idea 
+  as it's subject to change.
+- When ports are recreated, we will see better ways to establish communication between ports in a while.
+- For now, it's important to understand how the internal networking works in Kubernetes.
+- So it's all easy and simple to understand when it comes to networking on a single node.
+
+### Cluster Networking
+![cluster_networking](https://github.com/007chiragshah/Kubernetes/assets/131476637/ccf2652f-855d-4635-bf37-999c010a1c18)
+
+- But how does it work when you have multiple nodes in your cluster?
+- In this case, we have two nodes running Kubernetes and they have IP addresses 192.168.1.2 and 1.3 assigned to them.
+- Note that they are not part of the cluster yet.
+- Each of them has a single part deployed as discussed in the previous slide.
+- These parts are attached to an internal network and they have their own IP addresses assigned.
+- However, if you look at the internal network addresses, you can see that they are the same.
+- The two networks have an address 10.244.0.0 and the paths deployed have the same address.
+- This is not going to work well When the nodes are part of the same cluster, the parts have the same IP addresses assigned to them, and that 
+  will lead to IP conflicts in the network.
+- Now, that's one problem. When a Kubernetes cluster is set up, Kubernetes does not automatically set up any kind of networkingto handle these 
+  issues.
+- As a matter of fact, Kubernetes expects us to set up networking to meet certain fundamental requirements.
+- Some of these are that all the containers or pods in a Kubernetes cluster must be able to communicate with one another without having to 
+  configure Nat.
+- All nodes must be able to communicate with containers and all containers must be able to communicate with the nodes in the cluster.
+- Kubernetes expects us to set up a networking solution that meets these criteria.
+- Fortunately, we don't have to set it up all on our own as there are multiple pre-built solutions available.
+- Some of them are the Cisco ACI networks psyllium, big cloud, fabric, flannel, VMware and Zest and Calico, depending on the platform you're 
+  deploying your Kubernetes cluster on.
+- You may use one of these solutions.
+- For example, if you were setting up a Kubernetes cluster from scratch on your own systems.
+- You may use any of the solutions like calico or flannel, etc. If you were deploying on a VMware environment, NSX t may be a good option.
+- If you look at the play with Kids Labs, they use Wi-Fi Net as their networking solution.
+- So back to our cluster with the custom networking either flannel or calico set up.
+- It now manages the networks and IPS in my notes and assigns a different network address for each network in the node.
+- This creates a virtual network of all pods and nodes where they are all assigned a unique IP address and by using simple routing techniques, 
+  the cluster networking enables communication between the different pods or nodes to meet the networking requirements of Kubernetes.
+- Thus, all the pods now can communicate to each other using the assigned IP address.
+
+![networking](https://github.com/007chiragshah/Kubernetes/assets/131476637/a35fdd60-4530-4de3-b560-c37dcf93d07e)
+
+***
+# Services
+## NodePort Service
+- 

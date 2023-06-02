@@ -1199,3 +1199,33 @@
 - So these images are built from a fork of the original developed at the Docker Samples repository.
 - The image names are called cloud slash example voting app underscore vote with a tag of V1 and then again worker v1 result v1 And for the 
   databases we will use the official Redis and PostgreSQL releases that are available.
+
+***
+# Kubernetes on cloud
+## Introduction
+![cloud](https://github.com/007chiragshah/Kubernetes/assets/131476637/67f71bf1-2aef-40c5-8200-087d7b8a628a)
+
+- In this section, we will look at the various options available for deploying a Kubernetes cluster on the cloud.
+- In the scope of this beginner's course, we will look at the simplest form of getting started with Kubernetes in each of these cloud platforms Google 
+  Cloud and Azure.
+- So for production purposes, there are many ways to get started with a Kubernetes cluster, both in a private or a public cloud environment and I would 
+  categorize them as either self-hosted or turnkey solutions and hosted or managed solutions.  
+- So turnkey solutions are where you provision the required VMs and use some kind of tools or scripts to configure the Kubernetes cluster on them. So at 
+  the end of the day, you are responsible for maintaining those VMs and patching them and upgrading them, etc. But provisioning the cluster itself and 
+  managing the lifecycle of the cluster are mostly made easy using certain tools and scripts.
+- For example, deploying a Kubernetes cluster on AWS can be made easy using tools like copse or cube one, etc. In the certified Kubernetes 
+  administrator's course, we explore setting up Kubernetes clusters using the the  kubadm tool.
+- Hosted solutions or managed solutions are more like Kubernetes as a service solution, where the cluster, along with the required VMs, are deployed by 
+   the provider and Kubernetes is configured by them by the provider. So the VMs are maintained by the provider.
+- For example, the Google container engine lets you or the Google Kubernetes engine lets you provision a Kubernetes cluster in a matter of minutes with 
+  just a few clicks without having to perform any kind of configuration by yourself.
+- So in these environments, mostly you won't have access to the master nodes, or you you would most likely not have access to the VMs themselves to 
+  perform any kind of configuration changes on the master nodes.
+- The version of Kubernetes and the master nodes are all managed by the by the provider.
+- There are 3 cloud providing the hosted solution:
+  1. GCP (service: Google Kubernetes engine - GKE), 
+  2. AWS (Service: Elastic kubernetes service - EKS), and 
+  3. Azure (Azure Kubernetes Service - AKS)
+
+***
+## GCP (service: Google Kubernetes engine - GKE)

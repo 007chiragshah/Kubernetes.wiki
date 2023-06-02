@@ -996,4 +996,206 @@
   - We can now create the service using the 'kubectl create' command and then check its status using the 'kubectl get services' command.
   - The service can be accessed by other pods using the cluster IP or the service name.
 
+### Load Balancer 
+![Load_Balancer](https://github.com/007chiragshah/Kubernetes/assets/131476637/2c91382f-c125-40eb-8934-5a3dffecd34a)
 
+- Let us now look at another type of service known as the load balancer type.
+- So we have seen the node port service that helps us make an external facing application available on a port on the worker nodes.
+- So let's turn our focus to the front end applications, which are the voting app and the result app.
+- Now we know that these pods are hosted on the worker nodes in a cluster.
+- So let's say we have a four node cluster and to make the applications accessible to external users, we create the services of type node 
+  port.
+- Now the services with type node port help in receiving traffic on the ports, on the nodes and routing the traffic to the respective pods.
+- But what URL would you give your end users to access the applications?
+- You could access any of these two applications using IP of any of the nodes and the high port. The service is exposed on.
+- So that would be for IP and port combinations for the voting app and for IP and port combination for the result app.
+- So note that even if your ports are only hosted on two of the nodes, they will still be accessible on the IP Of all the nodes in the 
+  cluster, say the parts for the voting app are only deployed on the nodes with IP 70 and 71.
+- They would still be accessible on the ports of all the nodes in the cluster.
+- So that's how a service is configured.
+- So you would share these URLs to your users to access the application, but that's not what the end users want.
+- They need a single URL like example, voting ABC.com or the example result ABC.com to access the application. So how do you achieve that?
+- Now, one way to achieve this is to create a new VM for load balancer purpose and install and configure a suitable load balancer on it like 
+  proxy or nginx, etc. Then configure the load balancer to root traffic to the underlying nodes.
+- Now setting all of that external load balancing and then maintaining and managing that can be a tedious task.
+- However, if we were on a supported cloud platform like Google Cloud or AWS or Azure, I could leverage the native load balancer of that cloud 
+  platform.
+- Kubernetes has support for integrating with the native load balancers of certain cloud providers and configuring and configuring that for 
+  us.
+- So all you need to do is set the service type for the front end services to load balancer instead of node port.
+- Now remember that this only works with supported cloud platforms, So GCP, AWS and Azure are definitely supported.
+- So if you set the type of service to load balancer.
+- In an unsupportive environment like VirtualBox or any other environments, then it would have the same effect as setting it to node port, 
+  where the services are exposed on a high end port on the nodes there.
+- It just won't do any kind of external load balancer configuration.
+- So later on, when we walk through the demos of deploying our application on cloud platforms, we will see this in action.
+
+- How to create the service?
+   ![Load_Balancer_service](https://github.com/007chiragshah/Kubernetes/assets/131476637/ffdbfead-3f3b-4340-8dfa-5ee408bbc738)
+
+  - It is the same as node-port service just change the type to LoadBalancer.
+  - In depth we will see in later videos.
+
+***
+# Microservices Architecture
+## Microservices Application
+![sample_webapp](https://github.com/007chiragshah/Kubernetes/assets/131476637/63c54526-2c8b-4182-8f73-1bbe3ab145e6)
+
+- In this lecture we will try and understand microservices architecture using a simple web application.
+- We will then try and deploy this web application on multiple different Kubernetes platforms, such as Google Cloud Platform.
+- I'm going to use a simple application developed by Docker to demonstrate the various features available in running and application stack on 
+  Docker.
+- So let's first get familiarized with the application because we will be working with the same application in different sections through the 
+  rest of this course.
+- This is a sample voting application which provides an interface for a user to vote and another interface to show the results.
+- The application consists of various components such as the voting app, which is a web application developed in Python to provide the user 
+  with an interface to choose between two options a cat and a dog.
+- When you make a selection, the vote is stored in Redis.
+- For those of you who are new to read, this read is in this case serves as a database in memory.
+- This vote is then processed by the worker, which is an application written in dot net.
+- The worker application takes the new vote and updates the persistent database, which is a PostgreSQL.
+- In our case, the PostgreSQL simply has a table with a number of votes for each category cats and dogs.
+- In this case, it increments the number of votes for cats as our vote was for cats.
+- Finally, the result of the vote is displayed in a web interface, which is another web application developed in Node.js.
+- This resulting application rates the count of votes from the Postgres SQL database and displays it to the user.
+- So that is the architecture and data flow of this sample voting application stack.
+- As you can see, this sample application is built with a combination of different services, different development tools and multiple 
+  different development platforms such as Python, Node.js, dot, net, etc..
+- This sample application will be used to showcase how easy it is to set up an entire application stack consisting of diverse components in 
+  Docker.
+
+### How to put all together with docker
+![sample_webapp](https://github.com/007chiragshah/Kubernetes/assets/131476637/66f3c47a-42d0-4a9d-90c1-2c3c73a451d4)
+
+- Let us assume that all images of applications are already built and are available on Docker Repository.
+- Let us start with the data layer.
+- First, we run the Docker run command to start an instance of Redis.
+- By running the 'docker run -d --name=redis redis' command, We will add the dash parameter to run this container in the background and we 
+  will also name the container redis.
+- Now naming the containers is important. Why is that important? Hold that thought. We will come to that in a bit.
+- Next we will deploy the PostgreSQL database by running the docker run -d --name=db postgres:9.4' Command. This time too We will add the 
+  -d option to run this in the background and name this container db for database.
+- Next, we will start with the application services.
+- We will deploy a front end app for voting interface by running an instance of voting app image.
+- Run the 'docker run -d --name=vote -p 5000:80 voting-app' command and name the instance vote Since this is a web server, it has a web UI 
+  instance running on Port 80. We will publish that port to 5000 on the host system so we can access it from a browser.
+- Next, we will deploy the results web application that shows the results to the user.
+- For this, we deploy a container using 'docker run -d --name=result -p 5001:80 result-app' command the results app image and publish port 80 
+  to port 5001 on the host 'docker run -d --name=result -p5001:80 result-app.
+- This way we can access the web UI of the resulting app on a browser. Finally, we deploy the worker by running an instance of the worker 
+  image with 'docker run -d --name=worker worker' command.
+- Now this is all good and we can see that all the instances are running on the host. But there is some problem. It just does not seem to 
+  work.
+
+![webapp_error](https://github.com/007chiragshah/Kubernetes/assets/131476637/1e831f3c-a4ad-4572-a101-79a729bdd84e)
+
+- The problem is that we have successfully run all the different containers, but we haven't actually linked them together.
+- As in, we haven't told the voting web application to use this particular reddest instance. There could be multiple red instances running.
+- We haven't told the worker and the resulting app to use this particular PostgreSQL database that we ran. So how do we do that?
+- That is where we use links. Link is a command line option which can be used to link to containers together.
+
+![webapp_link](https://github.com/007chiragshah/Kubernetes/assets/131476637/6eae37e7-e952-4d07-a120-4d8508996b15)
+
+- For example, the voting app web service is dependent on the reader service when the web server starts.
+- As you can see in this piece of code on the web server.
+- It looks for a ready service running on host Redis, but the voting app container cannot resolve a host by the name Redis.
+- To make the voting app aware of the list service.
+- We add a link option while running the voting app container to link it to the red disk container, adding a dash dash link option to the 
+  Docker run command and specifying the name of the red container, which is which in this case is Redis, followed by a colon and the name of 
+  the host that the voting app is looking for, which is also read this in this case.
+- Remember that this is why we named the container when we ran it the first time so we could use its name while creating a link.
+- What this is in fact doing is it creates an entry into the Etsy host file on the voting app container, adding an entry with the host name.
+- Read this with the internal IP of the red disk container.
+- Similarly, we add a link for the result app to communicate with the database by adding a link option to refer the database by the name DB.
+- As you can see in this source code of the application, it makes an attempt to connect to a Postgres database on host DB.
+- Finally, the worker application requires access to both the red list as well as the Postgres database.
+- So we add two links to the worker application, one link to link the list and the other link to link PostgreSQL database.
+- Note that using links this way is deprecated and the support may be removed in future in Docker.
+- This is because, as we will see in some time, advanced and newer concepts in Docker Swarm and networking
+- supports better ways of achieving what we just did here with links. But I wanted to mention that anyway.
+- So you learn the concept from the very basics.
+
+***
+## Microservices Application on Kubernetes
+![microservice_kubernetes](https://github.com/007chiragshah/Kubernetes/assets/131476637/fe8d0b52-1b00-400f-aafb-5cd2cd1b14d1)
+
+- So it's important to have a clear idea of what we are trying to achieve and plan accordingly before we get started.
+- So we already know how the application works and it's a good idea to write down what we plan to do.
+- So our goal is to deploy these containers, these applications as containers on a Kubernetes cluster, and then enable connectivity between 
+  the containers so that the applications can access each other and  the databases and then enable external access for the external facing 
+  applications which are the voting and the result app so that the users can access the web browser.
+- So how do we go about this?
+- Now we know that we cannot deploy containers directly on Kubernetes.
+- We learned that the smallest object that we can create on a Kubernetes cluster is a pod.
+- So we must first deploy these applications as a pod on our Kubernetes cluster. Or we could deploy them as replica assets or deployments as 
+  we have seen through throughout this course but at first, for the sake of simplicity, we will stick to pods in this lecture, and later we 
+  will see how to easily convert that to a deployment.
+- So once the pods are deployed, the next step is to enable connectivity between the services.
+- So it's important to know what the connectivity requirements are.
+- So we must be very clear about what application requires access to what services.
+- We know that the redis database is accessed by the voting app and the worker app.
+- The voting app saves the vote to the Redis database, and the worker app reads the vote from the Redit database.
+- We know that the PostgreSQL database is accessed by the Worker app to update it with the total count of votes, and it's also accessed by the 
+  result app to read the total count of votes to be displayed in the resulting web page in the browser.
+- So we know that the voting app is accessed by the external users, the voters, and the result app is also accessed by the external users to 
+  view the results.
+- So most of the components are being accessed by another component except for the worker app so Note that the worker app is not being  
+  accessed by anyone.
+- You can see arrows going into all of these components, but there are no arrows going into worker, which means none of the other components 
+  or external users are accessing the worker app.
+- The worker app simply reads the count of votes from the database and then updates the total count of votes on the PostgreSQL database.
+- So none of the other components nor the external users ever access the worker app.
+- Now, while the voting app has a Python web server that listens on Port 80 and the result app also has a Nodejs based server that listens on 
+  Port 80, and the Red is database has a service that listens on Port 6379 and the PostgreSQL database has a service that listens on Port 
+  5432.
+- The worker app has no service because it's just a worker and it's not accessed by any other service or external users. So keep that in mind.
+- So how do you make one component accessible by another? Say, for example, how do you make the Redis database accessible by the voting 
+  app? Should the voting app use the IP address of the redid? Perhaps no, because that can change. 
+- The IP of the port can change if the port restarts and you may also run into issues when you try to scale your applications in the future, 
+  the right way to do it is to use a service.
+- Now we learned that a service can be used to expose an application to other applications or users for external access.
+- So we will create a service for the red spot so that it can be accessed by the voting app and the worker app and we will call it a red this 
+  service and it will be accessible anywhere within the cluster by the name of the service red.
+- So why is that name important? The source code within the voting app and the worker app are hardcoded to point to a Redis database running 
+  on a host by the name Redis. So it's important to name your service as Redis.
+
+  ![source_code](https://github.com/007chiragshah/Kubernetes/assets/131476637/1409e72f-ae8f-4b01-a56f-df98e1c7b260)
+
+- So that these applications can connect to the Redis database and this is not a best practice to hard code stuff like this within the source 
+  code of an application. Instead, you should be using environment variables or something, but for the sake of simplicity, we will just follow 
+  this application as it is developed.
+- Right now, these services are not to be accessed outside the cluster, so they should just be of type cluster IP.
+- So we will follow the the same approach of creating a service for the PostgreSQL pod so that the PostgreSQL DB can be accessed by the worker 
+  and the result app.
+- So what should we name the PostgreSQL Service?
+ 
+ ![source_code_db](https://github.com/007chiragshah/Kubernetes/assets/131476637/a902131a-5310-4a68-999f-ee703ddaccc4)
+
+- If you look at the source code of the result app and the worker app, you will see that they are looking for a database at the address DB So 
+  the service that we create for PostgreSQL should be named DB.
+- Also note that while connecting to the database, the worker and the result apps passing a username and password to connect to the database, 
+  both of which are set to Postgres.
+- So when we deploy the Postgres DB pod, we must make sure that we set the these credentials for it as the initial set of credentials to while 
+  creating the database.
+- Now the next task is to enable external access.
+- So for this we saw that we could use a service with a type set to node port.
+- So we create services for voting app and the result app and set their type to node port.
+- Now we could decide on what port we are going to make them available on and it would be a high port with a port number greater than 30000.
+- So we'll do that when we create the service.
+- So we are done and we have the high level steps ready.
+- So to summarize, we will be deploying five ports in total and we have four services, one for Redis, another for PostgreSQL, both of which 
+  are internal services.
+- So they are of type cluster IP and we then have external facing services for voting app and the result app.
+- However, we have no service for the worker pod and this is because it is not running any service that must be accessed by another 
+  application or external users.
+- So it is just a worker process that reads from one database and updates another. So it's not going to require a service.
+  
+ ![voting_app](https://github.com/007chiragshah/Kubernetes/assets/131476637/253dfea2-3fed-4ad7-b2c0-61216bab295c)
+
+- Now I say that again as that's a common question that I get when we talk about services. Why does this worker not require a service? Right.
+- So a service is only required if the application has some kind of process or database service or web service that needs to be exposed, that 
+  needs to be accessed by others in this case, that's that's not true for the worker app.
+- Now, before we we get started with the deployment node that we will be using the following Docker images for these applications.
+- So these images are built from a fork of the original developed at the Docker Samples repository.
+- The image names are called cloud slash example voting app underscore vote with a tag of V1 and then again worker v1 result v1 And for the 
+  databases we will use the official Redis and PostgreSQL releases that are available.

@@ -954,3 +954,46 @@
   is created exactly the same without you having to do any additional steps during the service creation.
 - When pods are removed or added, the service is automatically updated, making it highly flexible and adaptive.
 - Once created, you won't typically have to make any additional configuration changes.
+
+### ClusterIP Service
+![cluster_IP_service](https://github.com/007chiragshah/Kubernetes/assets/131476637/0b28c626-03b0-4df2-8f2c-e85da1d696fd)
+
+- A full stack web application typically has different kinds of parts hosting different parts of an application.
+- You may have a number of parts running a frontend web server, another set of parts running a backend server, a set of parts running a key    
+  value store like Redis and another set of parts maybe running a persistent database like my SQL.
+- The Web frontend server needs to communicate to the backend servers and the backend servers need to communicate to the database as well as 
+  the ready services, etc.
+- So what is the right way to establish connectivity between these services or tiers of my application?
+- The pods all have an IP address assigned to them, as we can see on the screen. But these IPS, as we know, are not static.
+- These pods can go down any time and new pods are created all the time and so you cannot rely on these IP addresses for internal 
+  communication between the application.
+- Also, what if the first front end pod at 10.244.0.3 need to connect to a backend service?
+- Which of the three would it go to and who makes that decision?
+- A Kubernetes service can help us group the pods together and provide a single interface to access the pods in a group.
+- For example, a service created for the back end pods will help group all the back end pods together and provide a single interface for other 
+  pods to access this service.
+- The requests are forwarded to one of the pods under the service randomly.
+- Similarly, create additional services for Redis and allow the back end pods to access the ready systems through the service.
+- This enables us to easily and effectively deploy a microservices based application on Kubernetes cluster.
+- Each layer can now scale or move as required without impacting communication between the various services.
+- Each service gets an IP and name assigned to it inside the cluster, and that is the name that should be used by other paths to access the 
+  service.
+- This type of service is known as cluster IP.
+
+- How to create service?
+   ![cluster_IP_Creation](https://github.com/007chiragshah/Kubernetes/assets/131476637/6cbfa805-bbbc-4bb8-b925-49c8134768a5)
+
+  - To create such a service, as always, use a definition file in the service definition file.
+  - First, use the default template which has API version kind metadata and spec.
+  - The API version is V, one kind is service and we will give a name to our service.
+  - We will call it back end under specification.
+  - We have type and ports. The type is cluster IP. In fact, cluster IP is the default type, So even if you didn't specify it, it will 
+    automatically assume the type to be cluster IP under port.
+  - We have a target port and port. The target port is the port where the back end is exposed, which in this case is 80, and the port is where 
+    the service is exposed, which is 80 as well.
+  - To link the service to a set of ports we use selector.
+  - We will refer to the port definition file and copy the labels from it and move it under selector and that should be it.
+  - We can now create the service using the 'kubectl create' command and then check its status using the 'kubectl get services' command.
+  - The service can be accessed by other pods using the cluster IP or the service name.
+
+

@@ -1228,4 +1228,3 @@
   3. Azure (Azure Kubernetes Service - AKS)
 
 ***
-## GCP (service: Google Kubernetes engine - GKE)

@@ -80,3 +80,97 @@
 - On the worker node, we have the kubelet that listens for instructions from the Kube API server and manages containers and the Kube Proxy that helps in 
   enabling communication between services within the cluster.
 - So, that's a high level overview of the various components.
+
+***
+## Docker vs Container D
+![docker](https://github.com/007chiragshah/Kubernetes/assets/131476637/a2a06495-66e0-42df-8075-4d99a4cf930e)
+
+- So you're going to come across Docker and containerd many times going forward.
+- So when you read older blogs or documentation pages you'll see Docker mentioned along with Kubernetes and when you read newer blogs, you'll see 
+  containerd and you'll wonder what the difference is between the two. And there are a few CLI tools like ctr, ctl, or nerdctl and you'll wonder what are 
+  these CLI tools and which ones should you be using.
+- So that's what I'm going to explain in this video.
+- So let's go back in time to the beginning of the container era and in the beginning there was just Docker and there were other tools like rkt, but 
+  Docker's user experience made working with containers super simple and hence, Docker became the most dominant container tool.
+- And then came Kubernetes to orchestrate Docker. So Kubernetes was built to orchestrate Docker specifically in the beginning.
+- So Docker and Kubernetes were tightly coupled and back then, Kubernetes only worked with Docker and didn't support any other container solutions and 
+  then Kubernetes grew in popularity as a container orchestrator.
+- And now other container runtimes like rkt wanted in. So Kubernetes users needed it to work with container runtimes that are other than just Docker.
+- And so Kubernetes introduced an interface called Container Runtime Interface or CRI.
+- So CRI allowed any vendor to work as a container runtime for Kubernetes as long as they adhere to the OCI standards.
+- So OCI stands for Open Container Initiative and it consists of an imagespec and a runtimespec.
+  - Imagespec: It means the specifications on how an image should be built, so that's what it defined. An imagespec defined the specifications on how an 
+               image should be buil.
+  - run time spec: defined the standards on how any container runtime should be developed.
+- So keeping these standards in mind, anyone can build a container runtime that can be used by anybody to work with Kubernetes. So that was the idea.
+- So rkt and other container runtimes that adhere to the OCI standards were now supported as container runtimes for Kubernetes via the CRI.
+- However, Docker wasn't built to support the CRI standards, 'cause remember Docker was built way before CRI was introduced, and Docker still was the 
+  dominant container tool used by most, so Kubernetes had to continue to support Docker as well.
+- And so Kubernetes introduced what is known as dockershim, which was a hacky but temporary way to continue to support Docker outside of the container 
+  runtime interface.
+- So while most other container runtimes worked through the CRI, Docker continued to work without it.
+- So now you see, Docker isn't just a container runtime alone. Docker consists of multiple tools that are put together.
+- For example, the Docker CLI, the Docker API, the build tools that help in building images.
+- There was support for volumes, auths, security, and finally also the container runtime called runC and the daemon that managed runC and that was called 
+  as containerd.
+- So containerd is CRI-compatible and can work directly with Kubernetes as all other runtimes.
+- So containerd can be used as a runtime on its own, separate from Docker. So now you have containerd as a separate runtime and docker separately.
+- So Kubernetes continued to maintain support for Docker engine directly.
+- However, having to maintain the dockershim was an unnecessary effort and added complications. So it was decided in version 1.24 release of Kubernetes 
+  to remove dockershim completely and so support for Docker was removed but you see all the images that were built before Docker was removed, so all the 
+  Docker images continue to work because Docker followed the imagespec from the OCI standard.
+- So all the images built by Docker followed the standard. So they continue to work with continuity, but Docker itself was removed as a supported runtime 
+  from Kubernetes.
+- So that's kind of the whole story.
+- And now let's look into containerd more specifically. So containerd, although is part of Docker, is a separate project on its own now and is a member 
+  of CNCF with the graduated status.
+- So you can now install containerd on its own without having to install Docker itself.
+- So if you don't really need Docker's other features, you could ideally just install containerd alone.
+- So typically we ran containers using the docker run command when we had Docker and if Docker isn't installed, then how do you run containers with just 
+  containerd?
+- Now, once you install containerd, it comes with a command line tool called ctr and this tool is solely made for debugging containerd and is not very 
+  user-friendly as it only supports a limited set of features and this is what you can see in the documentation pages for this particular tool.
+- Other than the limited set of features that it provides, any other way that you wanna interact with containerd, you'll have to rely on making API calls 
+  directly, which is not the most user-friendly way for us to operate.
+- So just to give you an idea, the ctr command can be used to perform basic container related activities such as pull images, for example, to pull a 
+  redis image you will run the ctr images pull command followed by the address of the image and to run a container, we use the ctr run command and 
+  specify the image address.
+- But as I mentioned, this tool is solely made for debugging containerd and is not very user-friendly and not to be used for running or managing 
+  containers on a production environment.
+- So a better alternative recommended is the nerd control tool or nerdctl tool. So the nerdctl tool is a command line tool that's very similar to Docker.
+- So it's like a Docker-like CLI for containerd. It kind of supports most of the options that Docker supports and apart from that, it has the added 
+  benefit that it can give us access to the newest features implemented into containerd.
+- So for example, we can work with the encrypted container images, or other new feature that will eventually be implemented into the regular Docker 
+  commands in the future.
+- It also supports lazy pulling of images, P2P image distribution, image signing and verifying, and namespaces in Kubernetes, which is not available in 
+  Docker.
+- So the nerdctl tool works very similar to Docker CLI.
+- So instead of docker, you would ideally simply have to replace it with nerdctl.
+- So you can run almost all docker commands that interact with containers like this So some examples are, instead of running the docker run command to 
+  create a container, to run a container you could just use the nerdctl run command.
+- And similarly, let's say you want to use some options for port mappings or exposing ports with the -p option for the docker run command, you could do 
+  the same with nerdctl,
+
+simply replace docker with nerdctl.
+
+So that's pretty easy and straightforward.
+
+So now that we have talked about CTR and the nerdctl tool,
+
+it's important to talk about another command line utility
+
+known as C-R-I-C-T-L or crictl.
+
+So earlier we talked about the container runtime interface,
+
+or CRI, which is a single interface used to
+
+connect CRI-compatible container runtimes,
+
+like containerd, rkt, and others.
+
+So the crictl is a command line utility
+
+that is used to interact with the CRI-compatible
+
+container runtimes.

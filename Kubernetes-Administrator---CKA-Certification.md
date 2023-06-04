@@ -310,3 +310,156 @@
 
 - And there are many other changes as well in a number of other commands, but that's kind of a high level on how ETCD works and ETCDCTL works.
 - All right, so that's all for now.
+
+***
+## ETCD On Kubernetes
+![etcd on kubernetes](https://github.com/007chiragshah/Kubernetes/assets/131476637/7fa62c5e-4263-4cd9-9eb4-95a7f209b76e)
+
+- The etcd data store stores information regarding the cluster such as the notes, pods, convicts, secrets, accounts, roles, role bindings, and others.
+- Every information you see when you run the 'kubectl get' command is from the etcd server.
+- Every change you make to your cluster such as adding additional nodes, deploying pods or replica sets are updated in the etcd server.
+- Only once it is updated in the etcd server is the change considered to be complete.
+- Depending on how you set up your cluster, etcd is deployed differently. Throughout this section,
+- we discuss about two types of Kubernetes deployments, one deployed from scratch and other using the kubeadm tool.
+- The practice test environments are deployed using the kubeadm tool, and later in those course when we set up a cluster, we set it up from scratch.
+- So it's good to know the difference between the two methods.
+
+### Setup from strach - Manual
+![setup_from_Scratch](https://github.com/007chiragshah/Kubernetes/assets/131476637/6a851847-1179-4b05-a1b9-c72cea35a8ae)
+
+- If you set up your cluster from scratch, then you deploy etcd by downloading the etcd binaries yourself, installing the binaries and configuring etcd
+  as a service in your master node yourself.
+- There are many options passed into the service. A number of them relate to certificates.
+- We will learn more about these certificates, how to create them, and how to configure them later in this course.
+- We have a whole section on TLS certificates. The others are about configuring etcd as a cluster.
+- We will look at those options when we set up high availability in Kubernetes.
+- The only option to note for now is the advertised client URL.
+- This is the address on which etcd listens.
+- It happens to be on the IP of the server and on port 2379, which is the default port on which etcd listens.
+- This is the URL that should be configured on the kube API server when it tries to reach the etcd server.
+- If you set up your cluster using kubeadm, then kubeadm deploys the etcd server for you as a pod in the kube system namespace.
+
+![kubeadm](https://github.com/007chiragshah/Kubernetes/assets/131476637/cfa5e482-bb28-4d8b-be95-bc4d4182bbee)
+
+- You can explore the etcd database using the etcdctl utility within this pod.
+- To list all keys stored by Kubernetes, run the etcdctl get command like this.
+- Kubernetes stores data in the specific directory structure.
+- The root directory is a registry, and under that, you have the various Kubernetes constructs, such as minions or nodes, pods, replica sets, 
+  deployments, etc.
+
+### ETCD in HA environment
+![ETCD_In_HA](https://github.com/007chiragshah/Kubernetes/assets/131476637/469a17f0-a370-4c4b-86e0-040fe519d6a0)
+
+- In a high availability environment, you will have multiple master nodes in your cluster.
+- Then you will have multiple etcd instances spread across the master nodes.
+- In that case, make sure that the etcd instances know about each other by setting the right parameter in the etcd service configuration.
+- The initial cluster option is where you must specify the different instances of the etcd service.
+- We talk about high availability in much more detail later in this course, but I thought it's worthwhile to point it out here.
+
+***
+## Kube API server
+![kubeapi server](https://github.com/007chiragshah/Kubernetes/assets/131476637/da8bed67-6377-473c-9508-5a27b32157ad)
+
+- we will talk about the kube-apiserver in Kubernetes. Earlier, we discussed that the kube-apiserver is the primary management component in Kubernetes.
+- When you run a kubectl command, the kubectl utility is in fact reaching to the kube-apiserver.
+- The kube-apiserver first authenticates the request and validates it. It then retrieves the data from the etcd cluster and responds back with the 
+  requested information.
+- You don't really need to use the kubectl command line. Instead, you could also invoke the APIs directly by sending a POST request like this.
+- Let's look at an example of creating a pod. When you do that, as before, the request is authenticated first and then validated.
+- In this case, the API server creates a pod object without assigning it to a node. Updates the information in the etcd server, updates the user that the 
+  pod has been created.
+- The scheduler continuously monitors the API server and realizes that there is a new pod with no node assigned.
+- The scheduler identifies the right node to place the new pod on and communicates that back to the kube-apiserver.
+- The API server then updates the information in the etcd cluster.
+- The API server then passes that information to the kubelet in the appropriate worker node.
+- The kubelet then creates the pod on the node and instructs the container runtime engine to deploy the application image.
+- Once done, the kubelet updates the status back to the API server and the API server then updates the data back in the etcd cluster.
+- A similar pattern is followed every time a change is requested.
+- The kube-apiserver is at the center of all the different tasks that needs to be performed to make a change in the cluster.
+- To summarize, the kube-apiserver is responsible for authenticating and validating requests, retrieving and updating data in the etcd data store.
+- In fact, kube-apiserver is the only component that interacts directly with the etcd data store.
+- The other components, such as the scheduler, kube-controller-manager and kubelet uses the API server to perform updates in the cluster in their 
+  respective areas.
+
+***
+## Kube Controller Manager
+![kube controller_ship](https://github.com/007chiragshah/Kubernetes/assets/131476637/b586bdc4-f156-44a1-84db-7ba433108e22)
+
+- As we discussed earlier the Kube controller manager, manages various controllers in Kubernetes.
+- A controller is like an office or department within the mastership, that have their own set of responsibilities, such as an office for the ships would 
+  be responsible for monitoring and taking necessary actions about the ships.
+- Whenever a new ship arrives or when a ship leaves or gets destroyed.
+- Another office could be one that manages the container on the ships.
+- They take care of containers that are damaged or fall off ships.
+- So these offices are: 1. continuously on the lookout for the status of the ships, and 2. takes necessary actions to remediate the situation.
+
+![kube controller](https://github.com/007chiragshah/Kubernetes/assets/131476637/783161ca-fc4e-414e-8e0c-b59ff831ec05)
+
+- In the Kubernetes terms a controller is a process that continuously monitors the state of various components within the system and works towards 
+  bringing the whole system to the desired functioning state.
+- For example, Node controller and Replica Controller
+
+ 1. Node Controller
+   ![node_controller](https://github.com/007chiragshah/Kubernetes/assets/131476637/5a941579-0e67-485a-8fc4-0431ec9a747a)
+
+   - For example, the note controller is responsible for monitoring the status of the notes and taking necessary actions to keep the applications 
+     running.
+   - It does that through the Kube API server. The node controller tests the status of the node every five seconds.
+   - That way the node controller can monitor the health of the nodes. If it stops receiving heartbeat from a node the node is marked as unreachable but 
+     it waits for 40 seconds before marking it unreachable.
+   - After a node is marked unreachable it gives it five minutes to come back up. If it doesn't, it removes the PODs assigned to that note and provisions 
+     them on the healthy ones if the PODs are part of a replica set.
+
+ 2. Replica Controller
+   ![Replica_Controller](https://github.com/007chiragshah/Kubernetes/assets/131476637/1bef4bc3-5532-4d2f-8231-82247c0a8899)
+
+   - It is responsible for monitoring the status of replica sets and ensuring that the desired number of PODs are available at all times within the set.
+   - If a POD dies, it creates another one.
+
+- Now, those were just two examples of controllers.
+- There are many more such controllers available within Kubernetes.
+- Whatever concepts we have seen so far in Kubernetes, such as deployment, services, name spaces or persistent volumes and whatever intelligence is built 
+  into these constructs it is implemented through these various controllers.
+- As you can imagine, this is kind of the brain behind a lot of things in Kubernetes.
+- Now, how do you see these controllers and where are they located in your cluster? They're all packaged into a single process known as the Kubernetes 
+  Controller Manager.
+- When you install the Kubernetes controller manager the different controllers get installed as well.
+- So how do you install and view the Kubernetes controller manager?
+- Download the Kube controller manager from the Kubernetes release page, extract it and run it as a service. 
+- When you run it, as you can see there are a list of options provided.
+- There are many more such controllers available within Kubernetes.
+- Whatever concepts we have seen so far in Kubernetes, such as deployment, services, name spaces or persistent volumes and whatever intelligence is built 
+  into these constructs it is implemented through these various controllers.
+- As you can imagine, this is kind of the brain behind a lot of things in Kubernetes.
+- This is where you provide additional options to customize your controller.
+- Remember some of the default settings for node controller we discussed earlier such as the node monitor period, the grace period and the eviction 
+  timeout. These go in here as options.
+- There is an additional option called controllers that you can use to specify which controllers to enable.
+- By default, all of them are enabled but you can choose to enable and select few.
+- So in case any of your controllers don't seem to work or exist this would be a good starting point to look at.
+- So how do you view the Kube controller managers server options?
+- Again, it depends on how you set up your cluster. If you set it up with the Kube admin tool, Kube admin deploys the Kube controller manager as a POD in 
+  the Kube system namespace on the master node.
+- You can see the options within the POD definition file located at /etc/Kubernetes/Manifest folder.
+- In a non Kube admin setup, you can inspect the options by viewing the Kube Controller Managers service located at the services directory.
+- You can also see the running process and the effective options by listing the process on the master node and searching for Kube Controller Manager.
+
+***
+## Kube Schedular
+![schedular](https://github.com/007chiragshah/Kubernetes/assets/131476637/2e72cf05-c957-4456-88f8-5d0a15a066e8)
+
+- Earlier, we discussed that the Kubernetes scheduler is responsible for scheduling pods on nodes.
+- Now don't let the graphic mislead you. Remember, the scheduler is only responsible for deciding which pod goes on which node.
+- It doesn't actually place the pod on the nodes. That's the job of the kubelet.
+- The kubelet, or the captain on the ship, is who creates the pod on the ships.
+- The scheduler only decides which pod goes where.
+- Let's look at how the scheduler does that in a bit more detail.
+- First of all, why do you need a scheduler?
+- When there are many ships and many containers, you wanna make sure that the right container ends up on the right ship.
+- For example, there could be different sizes of ships and containers. You wanna make sure the ship has sufficient capacity to accommodate those 
+  containers.
+- Different ships may be going to different destinations. You wanna make sure your containers are placed on the right ships so they end up in the right 
+  destination.
+- In Kubernetes, the scheduler decides which nodes the pods are placed on depending on certain criteria.
+- You may have pods with different resource requirements. You can have nodes in the cluster dedicated to certain applications.
+- So how does the scheduler assign these pods? The scheduler looks at each pod and tries to find the best node for it.

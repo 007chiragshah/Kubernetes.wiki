@@ -463,3 +463,170 @@
 - In Kubernetes, the scheduler decides which nodes the pods are placed on depending on certain criteria.
 - You may have pods with different resource requirements. You can have nodes in the cluster dedicated to certain applications.
 - So how does the scheduler assign these pods? The scheduler looks at each pod and tries to find the best node for it.
+
+***
+## Pods and Pods with YAML
+- Already done in beginners course - https://github.com/007chiragshah/Kubernetes/wiki/Kubernetes-For-Beginers#pods-with-yaml
+
+***
+## Replica Set
+- Already done in beginners course - https://github.com/007chiragshah/Kubernetes/wiki/Kubernetes-For-Beginers#replication-controllers-and-  
+  replicasets
+
+***
+## Deployment
+- Already done in beginners course - https://github.com/007chiragshah/Kubernetes/wiki/Kubernetes-For-Beginers#deployments
+
+***
+## NameSpaces
+![name_spaces](https://github.com/007chiragshah/Kubernetes/assets/131476637/1f4c546a-6f4a-420c-9c48-3a28260f1b15)
+
+- Let us begin with an analogy. There are two boys named Mark.
+- To differentiate them from each other, we call them by their last names, Smith and Williams.
+- They come from different houses. Of course, the Smiths and the Williams.
+- There are other members in the house.
+- The individuals within the house address each other simply by their first names.
+- For example, the father addresses Mark, simply as Mark.
+- However, if the father wishes to address the Mark in the other house, he would use the full name.
+- Someone outside of these houses would also use the full name to refer to the boys or anyone within these houses.
+- Each of these houses have their own set of rules that defines who does what.
+- Each of these houses have their own set of resources that they can consume.
+- Now, let's get back to Kubernetes. These houses correspond to name spaces in Kubernetes.
+
+![name_space](https://github.com/007chiragshah/Kubernetes/assets/131476637/76813025-eebf-4b69-ac5e-f3203962c622)
+
+- So far in this course, we've created objects such as pods, deployments, and services in our cluster.
+- Whatever we have been doing, we have been doing within a name space.
+- We were inside a house all this while.
+- This name space is known as the default name space and it is created automatically by Kubernetes when the cluster is first set up.
+- Kubernetes creates a set of pods and services
+- for its internal purpose, such as those required by the networking solution, the DNS service, etcetera.
+- To isolate these from the user and to prevent you from accidentally deleting or modifying these services, Kubernetes creates them under 
+  another name space created at cluster startup named kube-system.
+- A third name space created by Kubernetes automatically is called kube-public.
+- This is where resources that should be made available to all users are created.
+- If your environment is small or you're learning and playing around with a small cluster, you shouldn't really have to worry about name   
+  spaces.
+- You could continue to work in the default name space.
+- However, as in when you grow and use a Kubernetes cluster for enterprise or production purposes, you may want to consider the use of name 
+  spaces.
+- You can create your own name spaces as well.
+- For example, if you wanted to use the same cluster for both dev and production environment, but at the same time, isolate the resources 
+  between them, you can create a different name space for each of them.
+- That way, while working in the dev environment, you don't accidentally modify resources in production.
+- Each of these name spaces can have its own set of policies that define who can do what.
+- You can also assign quota of resources to each of these name spaces.
+- That way, each name space is guaranteed a certain amount and does not use more than its allowed limit.
+
+### DNS
+![DNS](https://github.com/007chiragshah/Kubernetes/assets/131476637/6dff94fe-9920-4a13-9157-8a6710b91613)
+
+- Going back to the default name space that we have been working on.
+- Just like how the members within a house refer to each other by their first names, the resources within a name space can refer to each other 
+  simply by their names.
+- In this case, the web app pod can reach the DB service simply using the host name DB service.
+- If required, the web app pod can reach a service in another name space as well.
+- For this, you must append the name of the name space to the name of the service.
+- For example, for the web pod in the default name space to connect to the database in the dev environment or namespace, use the 
+ 'servicename.namespace.svc.cluster.local' format. That would be 'dbservice.dev.svc.cluster.local'.
+- You're able to do this because when the service is created, a DNS entry is added automatically in this format.
+
+![dns_name_space](https://github.com/007chiragshah/Kubernetes/assets/131476637/83814e52-8350-4c55-b59f-68f1208e1e3a)
+
+- Looking closely at the DNS name of the service, the last part, cluster.local, is the default domain name of the Kubernetes cluster.
+- SVC is the sub domain for service followed by the name space, and then the name of the service itself.
+
+![commands_namespace](https://github.com/007chiragshah/Kubernetes/assets/131476637/ff2a2f5a-8a69-4161-9e8c-1321c71d432b)
+
+- Let us now look at some of the operational aspects of name spaces.
+- Let us start with the kube control commands.
+- For example, this command 'kubectl get pods' is used to list all the pods but it only lists the pods in the default name space.
+- To list pods in another name space, use the name space option in the command along with the name of the name space In this case, kube-
+  system 'kubectl get pods --namespace=kube-system'.
+
+![pod_def_namespace](https://github.com/007chiragshah/Kubernetes/assets/131476637/755e3e3f-94a8-46d4-9f2a-fa43594d67b3)
+
+- Here, I have a pod definition file. When you create a pod using this file, the pod is created in the default name space.
+- To create the pod in another name space, use the namespace option 'kubectl create -f pod-definition.yaml --namespace=name_of_namespace'
+- If you want to make sure that this pod gets created in the dev environment all the time, even if you don't specify the name space in the 
+  command-line, you can move the name space definition into the pod definition file.
+- Like this, under the metadata section. This is a good way to ensure your resources are always created in the same name space.
+
+### Create NameSpace
+![create_namespace](https://github.com/007chiragshah/Kubernetes/assets/131476637/b469b704-4d69-489a-8de4-7b93f9628e64)
+
+- So, how do you create a new name space?
+- Like any other object, use a name space definition file.
+- The API version is V1, kind is name space, and under metadata, specify the name. In this case, dev.
+- Run the 'kubectl crate -f namespace-dev.yaml' comaand to create the name space.
+- Another way to create a name space is by simply running the command 'kubectl create namespace dev', followed by the name of the name space  
+  which is dev in our case.
+
+### Switch another NameSapce to Default
+![switch_namespace](https://github.com/007chiragshah/Kubernetes/assets/131476637/5c944b03-aaaa-4614-b41a-ef62bc847293)
+
+- Now, say we are working in three name spaces.
+- As we discussed before, by default, we are in the default name space.
+- Which is why we can see the resources inside the default name space using the 'kubectl get pods' command and to view those in the dev name 
+  space, we have to use the name space option.
+- But what if we want to switch to the dev name space permanently, so that we don't have to specify the name space option anymore?
+- Well in that case, use the 'kubectl config set-context $(kubectl config current-context) --namespace=dev' command to set the name space in  
+  the current context to dev.
+- You can then simply run the 'kubectl get pods' command without the name space option to list pods in the dev environment.
+- But you will need to specify the option for other environments, such as default or prod.
+- Similarly, you can switch to the prod name space the same way.
+- Finally, to view pods in all name spaces, use the all name spaces option in the command 'kubectl get pods --all=namespaces'.
+- This will list all the pods in all of the name spaces.
+
+### Resource Quota
+![Resource_Quota](https://github.com/007chiragshah/Kubernetes/assets/131476637/42405c2c-f430-4676-bee3-6ba231067abd)
+
+- To limit resources in a name space, create a resource quota.
+- To create one, start with a definition file for resource quota, specify the name space for which you want to create the quota, and then 
+  under spec, provide your limits such as 10 pods, 10 CPU units, 10 GB byte of memory, etc.
+
+***
+## Service
+- Already Done in Beginners level - https://github.com/007chiragshah/Kubernetes/wiki/Kubernetes-For-Beginers#services
+
+### Cluster-IP
+- Already Done in Beginners level - https://github.com/007chiragshah/Kubernetes/wiki/Kubernetes-For-Beginers#clusterip-service
+
+### Load Balancer
+- Already Done in Beginners level - https://github.com/007chiragshah/Kubernetes/wiki/Kubernetes-For-Beginers#load-balancer
+
+***
+## Imperative vs Declarative
+![imperative_vs_Declarative](https://github.com/007chiragshah/Kubernetes/assets/131476637/e61e374f-ce19-4a67-ab52-15f1e8be805a)
+
+- we will talk about some tips that you can use in the exam.
+- So far, we have seen different ways of creating and managing objects in Kubernetes.
+- We created objects directly by running commands as well as using object configuration files.
+- Now in the infrastructure-as-code world, there are different approaches in managing the infrastructure, and they are classified into 
+  imperative and declarative approaches.
+- Let's understand these with an analogy.
+- Let's say you want to visit a friend's house located at Street B.
+- Now in the past, you would hire a taxi and give step-by-step instructions to the driver on how to reach the destination, like take right to 
+  street B, then take left to go to street C, and then take another left and then right to go to Street D, and stop at the house.
+- Specifying what to do and how to do, more importantly, is the imperative approach.
+- On the other hand, today, when you book a cab, say through Uber, you just specify the final destination, like drive to Tom's house,and this 
+  is the declarative approach.
+- In this case, we're not giving step-by-step instructions.
+- Instead, we're just specifying the final destination.
+- We're declaring the final destination, and the system figures out the right path to reach the destination.
+- Specifying what to do, not how to do, is the declarative approach.
+
+![infra_as_a_code](https://github.com/007chiragshah/Kubernetes/assets/131476637/aa238556-5075-41f3-938a-f01a3d603cdf)
+
+- So what's that got to do with what we are learning? In the infrastructure-as-code world, an example of an imperative approach of 
+  provisioning infrastructure would be a set of instructions written step by step, such as provisioning a VM named a web server, installing 
+  the NGINX software on it, editing configuration file to use port 8080, and setting the path to web files, downloading source code of 
+  repositories from Git, and finally starting the NGINX server.
+- So here we're saying what is required and also how to get things done.
+- In the declarative approach, we declare our requirements.
+- For instance, all we say is that we need a VM by the name "web server," with the NGINX software on it, with a port set to 8080 and the path   
+  to the web files defined, and where the source code of the application is stored.
+- And everything that's needed to be done to get this infrastructure in place is done by the system or the software.
+- You don't have to provide step-by-step instructions.
+- Orchestration tools like Ansible, Puppet, or Chef, or Terraform fall into this category.
+- 

@@ -629,4 +629,56 @@
 - And everything that's needed to be done to get this infrastructure in place is done by the system or the software.
 - You don't have to provide step-by-step instructions.
 - Orchestration tools like Ansible, Puppet, or Chef, or Terraform fall into this category.
-- 
+- In the imperative approach, what happens if the first time only half of the steps were executed? What happens if you provide the same set of 
+  instructions again to complete the remaining step?
+- To handle such situations, there will be many additional steps involved, such as checks to see if something already exists and taking an 
+  action based on the results of that check.
+
+![kubernetes_imp_decl](https://github.com/007chiragshah/Kubernetes/assets/131476637/fe5b42ba-c316-4d25-9757-e42abfd34a5e)
+
+- For instance, while provisioning a VM, what would happen if a VM by the name "web server" already exists?
+- The same goes with creating a database or importing data.
+- Should it fail or should it continue, since the VM is already there?
+- What if we decide to upgrade the version of software to, say, NGINX 1.18 in the future?
+- It should be as simple as updating the version of NGINX in the configuration file and the system should take care of the rest. Ideally, the 
+  system should be intelligent enough to know what has already been done and apply the necessary changes only.
+- That's the declarative way of doing things.
+- In the Kubernetes world, the imperative way of managing infrastructure is using commands like the kubectl run command to create a pod.
+- The kubectl create deployment command to create a deployment.
+- The kubectl expose command to create a service, to expose a deployment.
+- And the kubectl edit command may be used to edit an existing object.
+- For scaling a deployment or replica set, use the kubectl scale command.
+- And updating the image on a deployment, we use the kubectl set image command.
+- Now we have also used object configuration files to manage objects, such as creating an object using the kubectl create -f command, with the   
+  f option to specify the object configuration file.
+- And editing an object using the kubectl replace command.
+- And deleting an object using the kubectl delete command.
+- All of these are imperative approaches to managing objects in Kubernetes.
+- We're saying exactly how to bring the infrastructure to our needs by creating, updating, or deleting objects.
+- The declarative approach would be to create a set of files that defines the expected state of the applications and services on a Kubernetes 
+  cluster.
+- And with a single kubectl apply command, Kubernetes should be able to read the configuration files and decide by itself what needs to be 
+  done to bring the infrastructure to the expected state.
+- So in the declarative approach, you will run the kubectl apply command for creating, updating, or deleting an object.
+- The apply command will look at the existing configuration and figure out what changes need to be made to the system.
+
+### Imperative Object
+![imperative commands](https://github.com/007chiragshah/Kubernetes/assets/131476637/f3bf2618-eea9-47df-889b-a571f3211417)
+
+- Now within the imperative approach, there are two ways.
+- The first is using imperative commands, such as the run, create, or expose commands to create new objects, and the edit, scale, and set 
+  commands to update existing objects.
+- Now these commands help in quickly creating or modifying objects, as we don't have to deal with YAML files and these are helpful during the 
+  certification exams.
+- However, they are limited in functionality and will require forming long and complex commands for advanced use cases, such as creating a 
+  multi-container pod or deployment.
+- Secondly, these commands are run once and forgotten.
+- They are only available in the session history of the user who ran these commands.
+- So it's hard for another person to figure out how these objects were created. So it is hard to keep track of.
+- And so it's difficult to work with these commands in large or complex environments.
+- And that's where managing objects with the object configuration files can help.
+- Creating object definition files or configuration files or manifest files, as it's also called, can help us write down exactly what we need 
+  the object to look like in a YAML format and use the kubectl create command to create the object.
+- We now have the YAML file with us always, and it can be saved in a code repository like Git.
+
+

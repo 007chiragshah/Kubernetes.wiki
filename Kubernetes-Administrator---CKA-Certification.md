@@ -681,4 +681,71 @@
   the object to look like in a YAML format and use the kubectl create command to create the object.
 - We now have the YAML file with us always, and it can be saved in a code repository like Git.
 
+![imperactiv_yaml](https://github.com/007chiragshah/Kubernetes/assets/131476637/6275cef6-ddf0-46eb-8c64-83c282310999)
+
+- We can put together a change review and approval process around these files so that a change made is reviewed and approved before it is 
+  applied to a production environment.
+- In the future, if a change is to be made, for instance, editing the image name to another version, there are different ways to go about it.
+- One way is to use the kubectl edit command and specify the object name. So when this command is run, it opens a YAML definition file, 
+  similar to the one you used to create the object but with some additional fields, such as the status fields that you see here, which are 
+  used to store the status of the pod
+- This is not the file you used to create the object.
+- This is a similar pod definition file within the Kubernetes memory.
+- You can make changes to this file, and save and quit, and those changes will be applied to the live object.
+- However, note that there is a difference between the live object and the definition file that you have locally.
+- The change you made using the kubectl edit command is not really recorded anywhere.
+- After the change is applied, you're only left with your local definition file, which in fact has the old image name in it.
+- In the future, say you or a teammate decide to make a change to this object, unaware that a change was made using the kubectl edit command, 
+  when the new change is applied, the previous change to the image is lost.
+- So you can use the kubectl edit command if you are making a change and you're sure that you're not going to rely on the object configuration 
+  file in the future.
+- But a better approach to that is to first edit the local version of the object configuration file, with the required changes, that is, by 
+  updating the image name here, and then running the kubectl replace command to update the object.
+- This way, going forward, the changes made are recorded and can be tracked as part of the change review process. 
+- So at times, you may want to completely delete and recreate objects.
+- In such cases, you may run the same command, but with the force option, like this.
+- Now, this is still the imperative approach, because you're still instructed Kubernetes how to create or update these objects.
+- First, you run the kubectl create command to create the object, and then you run the replace command to replace the object, or delete 
+  command to delete the object.
+- And what if you run the create command if the object already exists? Now, then it would fail with an error that says the pod already exists.
+- When you update an object, you should always make sure that the object exists first before running the replace command. If an object does 
+  not exist, the replace command fails with an error message.
+- So the imperative approach is very taxing for you as an administrator, as you must always be aware of the current configurations and perform 
+  checks to make sure that things are in place before making a change.
+
+### Declarative Approach
+![declarative_aproach](https://github.com/007chiragshah/Kubernetes/assets/131476637/d465309b-4815-4e5e-b977-852ce2c07908)
+
+- The declarative approach is where you use the same object configuration files that we've been working on.
+- But instead of the create or replace commands, we use the kubectl apply command to manage objects.
+- The kubectl apply command is intelligent enough to create an object if it doesn't already exist. If there are multiple object configuration 
+  files, as you would usually, then you may specify a directory as the path instead of a single file.
+- That way, all the objects are created at once.
+- Now when changes are to be made,
+- we simply update the object configuration file and run the kubectl apply command again.
+- And this time, it knows that the object exists.
+- And so it only updates the object with the new changes.
+- So it never really throws an error that says the object already exists or the updates cannot be applied.
+- It will always figure out the right approach to updating the object.
+- So going forward, any changes made on the application, whether they are updating images or fields of existing configuration files, or adding 
+  new configuration files altogether for new objects, all we do is simply update our local directory with the changes and then the kubectl 
+  apply command take care of the rest.
+- So we will discuss more about how the kubectl apply command works exactly in the backend in the next lecture.
+
+### Exam tips
+![exam tips](https://github.com/007chiragshah/Kubernetes/assets/131476637/7a04926a-61a9-49f0-955c-fe060efd9cf6)
+
+- For now, let me give you some tips as part of the exam.
+- So from an exam perspective, you could use the imperative approach to save time as much as possible.
+- For example, if a question is to just create a pod or a deployment with a given image, then one of these imperative commands can help you 
+  achieve that quickly.
+- So it's important to practice the imperative commands.
+- If you need to edit a property of an existing object, then using the kubectl edit command may be the quickest way, right?
+- If you have a complex requirement, say, for example that requires multiple containers, environment variables, commands, init containers, 
+  etc, then using an object configuration file to create the object would be preferred.
+- This way, if you see that you made a mistake, you can easily update the file and apply it again.
+- And using the kubectl apply command in that case would be a better option.
+- So for more details on the different approaches to managing a Kubernetes cluster, get yourself familiarized with the Kubernetes 
+  documentation pages.
+ 
 

@@ -747,5 +747,20 @@
 - And using the kubectl apply command in that case would be a better option.
 - So for more details on the different approaches to managing a Kubernetes cluster, get yourself familiarized with the Kubernetes 
   documentation pages.
- 
 
+***
+## Kube apply command
+![kube_apply](https://github.com/007chiragshah/Kubernetes/assets/131476637/a528529e-d07b-4ada-85fc-393510daab48)
+
+- we saw how a kubectl apply command can be used to manage objects in a declarative way.
+- In this lecture, we will see a bit more about how the command works internally.
+- The apply command takes into consideration the local configuration file, the live object definition on Kubernetes, and the last applied configuration 
+  before making a decision on what changes are to be made.
+- So when you run the apply command, if the object does not already exist the object is created.
+- When the object is created, an object configuration, similar to what we created locally is created within Kubernetes but with additional fields to 
+  store status of the object.
+- This is the live configuration of the object on the Kubernetes cluster.
+- This is how Kubernetes internally stores information about an object, no matter what approach you use to create the object.
+- But when you use the kubectl apply command to create an object, it does something a bit more.
+- The YAML version of the local object configuration file we wrote is converted to a json format, and it is then stored as the last applied onfiguration.
+- Going forward, for any updates to the object, all the three are compared to identify what changes are to be made on the live object.

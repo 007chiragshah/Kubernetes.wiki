@@ -1000,3 +1000,54 @@
 - However, a best practice is to not deploy application workloads on a master server.
 - To see this taint, run a kubectl describe node command with cube master as the node name and look for the taint section.
 - You will see a taint set to not schedule any pods on the master node.
+
+***
+## Node Selectors
+![node_Selector](https://github.com/007chiragshah/Kubernetes/assets/131476637/0f52cdea-a0da-456d-bf89-5861513681fa)
+
+- we will talk about node selectors in Kubernetes. Let us start with a simple example.
+- You have a three node cluster of which two are smaller nodes with lower hardware resources, and one of them is a larger node configured with 
+  higher resources.
+- You have different kinds of workloads running in your cluster.
+- You would like to dedicate the data processing workloads that require higher horsepower to the larger node as that is the only node that 
+  will not run out of resources in case the job demands extra resources.
+- However, in the current default setup, any pods can go to any nodes.
+- So, pod C in this case, may very well end up on nodes two or three, which is not desired. To solve this, we can set a limitation on the pods 
+  so that they only run on particular nodes.
+- There are two ways to do this. The first is using node selectors which is the simple and easier method.
+- For this, we look at the pod definition file we created earlier.
+
+![Node_select_yml](https://github.com/007chiragshah/Kubernetes/assets/131476637/84c220c3-64cc-4b7b-81a2-c73307f90fd4)
+
+- This file has a simple definition to create a pod with a data processing image.
+- To limit this pod to run on the larger node, we add a new property called node selector to the spec section and specify the size as large.
+- But wait a minute, where did the size large come from and how does Kubernetes know which is the large node?
+- The key value pair of size and large are in fact labels assigned to the nodes.
+- The scheduler uses these labels to match and identify the right node to place the pods on.
+- Labels and selectors are a topic we have seen many times throughout this Kubernetes course
+- such as with services, replica sets, and deployments.
+- To use labels in a node selector like this, you must have first labeled your nodes prior to creating this pod.
+- So, let us go back and see how we can label the nodes.
+
+![Label_nodes](https://github.com/007chiragshah/Kubernetes/assets/131476637/be2a5975-6de5-4188-9d4f-b2bd80379f4e)
+
+- To label a node, use the command cube control label nodes followed by the name of the node and the label in a key value pair format.
+- In this case, it would be cube control label nodes node one followed by the label in a key value format such as size=large.
+- Now that we have labeled the node, we can get back to creating the pod.
+- This time with the node selector set to a size of large.
+- When the pod is now created, it is placed on node one as desired.
+
+### Node Selector Limitations
+![Node_selector_def](https://github.com/007chiragshah/Kubernetes/assets/131476637/cf9eefb1-7dd3-44d9-b658-15a4d5caf87c)
+
+- Node selectors served our purpose, but it has limitations. We used a single label and selector to achieve our goal here.
+- But what if our requirement is much more complex?
+- For example, we would like to say something like place the pod on a large or medium node, or something like place the pod on any notes
+  that are not small.
+- You cannot achieve this using node selectors.
+- For this, node affinity and anti-affinity features were introduced and we will look at that next.
+
+***
+## Node Affinity
+![NodeAffinity](https://github.com/007chiragshah/Kubernetes/assets/131476637/2db56d77-5ecf-4de6-abe4-99c26e107b35)
+

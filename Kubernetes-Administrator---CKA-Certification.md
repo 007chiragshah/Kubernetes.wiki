@@ -958,4 +958,45 @@
 - An example command would be to taint node one with the key value pair app=blue and an effect of no schedule.
 
 ### How to apply tolerations ?
+![tolerance](https://github.com/007chiragshah/Kubernetes/assets/131476637/b813a87d-a845-412c-9b23-41fadace5c46)
 
+- To add a toleration to a pod, first pull up the pod definition file.
+- In the spec section of the pod definition file, add a section called, 'tolerations', move the same values used while creating the taint.
+- Under this section, the key is app operator is equal value is blue, and the effect is no schedule.
+- And remember, all of these values need to be encoded in double codes.
+- When the pods are now created or updated with the new tolerations, they are either not scheduled on nodes or evicted from the existing nodes
+  depending on the effect set.
+- Let us try to understand the no execute taint effect in a bit more depth.
+- In this example, we have three nodes running some workload.
+- We do not have any taints or tolerations at this point,
+- so they're scheduled this way.
+- We then decided to dedicate node one for a special application, and as such, we taint the node with the application name and add a 
+  toleration to the pod that belongs to the application, which happens to be pod D in this case. While tainting the node, we set the taint 
+  effect to no execute, and as such, once the taint on the node takes effect, it evicts pod C from the node, which simply means that the pod 
+  is killed.
+- The pod D continues to run on the node as it has a toleration to the taint blue.
+- Now, going back to our original scenario where we have taints and tolerations configured.
+- Remember taints and tolerations are only meant to restrict nodes from accepting certain pods.
+
+![taint_blue](https://github.com/007chiragshah/Kubernetes/assets/131476637/ff17d2f1-74f2-4b09-8e7c-a72961a1e733)
+
+- In this case, node one can only accept pod D, but it does not guarantee that pod D will always be placed on node one.
+- Since there are no taints or restrictions applied on the other two nodes, pod D may very well be placed on any of the other two nodes.
+- So remember, taints and tolerations does not tell the pod to go to a particular node.
+- Instead, it tells the node to only accept pods with certain tolerations.
+- If your requirement is to restrict a pod to certain nodes, it is achieved through another concept called as node affinity, which we will 
+  discuss in the next lecture.
+- Finally, while we are on this topic, let us also take a look at an interesting fact.
+- So far we have only been referring to the worker nodes.
+- But we also have master nodes in the cluster, which is technically just another node that has all the capabilities of hosting a pod, plus it 
+  runs all the management software.
+- Now, I'm not sure if you noticed the scheduler does not schedule any pods on the master node. Why is that?
+
+![Master_Node](https://github.com/007chiragshah/Kubernetes/assets/131476637/642b76c0-44f6-4686-b30e-76223731b216)
+
+- When the Kubernetes cluster is first set up, a taint is set on the master node automatically that prevents any pods from being scheduled on 
+  this node.
+- You can see this, as well as modify this behavior, if required.
+- However, a best practice is to not deploy application workloads on a master server.
+- To see this taint, run a kubectl describe node command with cube master as the node name and look for the taint section.
+- You will see a taint set to not schedule any pods on the master node.

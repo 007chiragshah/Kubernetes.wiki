@@ -1124,3 +1124,42 @@
 ![node_affinity_type3](https://github.com/007chiragshah/Kubernetes/assets/131476637/a7de3aea-4dc3-497f-8662-0b457dfd6cff)
 
 - In the earlier example, a pod running on the large node will be evicted or terminated if the label large is removed from the node.
+
+***
+## Node affinity vs Taints and tolerations
+- Now that we have learned about taints, and tolerations, and node affinity, let us tie together the two concepts through a fun exercise.
+- We have three nodes and three pods each in three colors, blue, red, and green.
+- The ultimate aim is to place the blue pod in the blue node, the red pod in the red node, and likewise for green.
+- We are sharing the same Kubernetes cluster with other teams.
+- So there are other pods in the cluster as well as other nodes.
+- We do not want any other pod to be placed on our node Neither do we want our pods to be placed on their nodes.
+
+### Let us first try to solve this problem using taints and tolerations.
+
+![Taints_tolerations](https://github.com/007chiragshah/Kubernetes/assets/131476637/70ecc248-4a22-46ae-8f40-d4b8d1b123b3)
+
+- We apply a taint to the nodes marking them with their colors, blue, red, and green, and we then set a toleration on the pods to tolerate the respective
+  colors.
+- When the pods are now created, the nodes ensure they only accept the pods with the right toleration.
+- So the green pod ends up on the green node, and the blue pod ends up on the blue node.
+- However, taints and tolerations does not guarantee that the pods will only prefer these nodes.
+- So the red node ends up on one of the other nodes that do not have a taint or toleration set.
+- This is not desired.
+
+### Let us try to solve the same problem with node affinity.
+- With node affinity, we first label the nodes with their respective colors, blue, red, and green.
+
+![NodeAffinity](https://github.com/007chiragshah/Kubernetes/assets/131476637/9332b388-7a68-48c8-b828-3a9c5d427996)
+
+- We then set node selectors on the pods to tie the pods to the nodes.
+- As such, the pods end up on the right nodes.
+- However, that does not guarantee that other pods are not placed on these nodes.
+- In this case, there is a chance that one of the other pods may end up on our nodes.
+- This is not something we desire.
+
+### combined Node Affinity and Taints Tolerations
+![TT_NA](https://github.com/007chiragshah/Kubernetes/assets/131476637/4fb111a4-d9c3-4c9b-b500-e4ca8ac38f18)
+
+- As such, a combination of taints, and tolerations, and node affinity rules can be used together to completely dedicate nodes for specific pods.
+- We first use taints and tolerations to prevent other pods from being placed on our nodes, and then we use node affinity to prevent our pods from being
+  placed on their nodes.

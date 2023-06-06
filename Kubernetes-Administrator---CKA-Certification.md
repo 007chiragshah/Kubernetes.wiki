@@ -894,3 +894,68 @@
 - While labels and selectors are used to group and select objects, annotations are used to record other details for informatory purpose.
 - For example, tool details like name, version, build information, et cetera, or contact details, phone numbers, email IDs, et cetera that may be used 
   for some kind of integration purpose.
+
+***
+## Taints and Tolerations
+- we will discuss about the pod-to-node relationship and how you can restrict what pods are placed on what nodes.
+- The concept of taints and tolerations can be a bit confusing for beginners.
+- So we will try to understand what they are using an analogy of a bug approaching a person.
+- Now, my apologies in advance, but this is the best I could come up with.
+- To prevent the bug from landing on the person, we spray the person with a repellent spray or a taint as we will call it in this lecture.
+- The bug is intolerant to the smell so on approaching the person, the taint applied on the person throws the bug off.
+- However, there could be other bugs that are tolerant to this smell, and so the taint doesn't really affect them and so they end up landing 
+  on the person.
+- So there are two things that decide if a bug can land on a person: 1. the taint on the person, and 2. the bug's toleration level to that   
+  particular taint.
+
+![taint_tolerant](https://github.com/007chiragshah/Kubernetes/assets/131476637/93ea2158-dfce-48c8-b3c3-96ac909a8b97)
+
+- Getting back to Kubernetes the person is a node and the bugs are pods.
+- Now, taints and tolerations have nothing to do with security or intrusion on the cluster.
+- Taints and tolerations are used to set restrictions on what pods can be scheduled on a node.
+- Let us start with a simple cluster with three worker nodes.
+- The nodes are named one, two, and three. We also have a set of pods that are to be deployed on these nodes.
+- Let's call them A, B, C, and D.
+- When the pods are created, Kubernetes scheduler tries to place these pods on the available worker nodes.
+- As of now, there are no restrictions or limitations and as such, the scheduler places the pods across all of the nodes to balance them out 
+  equally.
+- Now, let us assume that we have dedicated resources on node one for a particular use case or application.
+- So we would like only those pods that belong to this application to be placed on node one.
+- First, we prevent all pods from being placed on the node by placing a taint on the node.
+
+
+- Let's call it blue. By default, pods have no tolerations, which means unless specified otherwise, none of the pods can tolerate any taint.
+- So in this case, none of the pods can be placed on node one, as none of them can tolerate the taint blue.
+- This solves half of our requirement. No unwanted pods are going to be placed on this node.
+- The other half is to enable certain pods to be placed on this node.
+- For this we must specify which pods are tolerant to this particular taint.
+- In our case, we would like to allow only pod D to be placed on this node. So we add a toleration to pod D. pod D is now tolerant to blue.
+- So when the scheduler tries to place this pod on node one, it goes through.
+- Node one can now only accept pods that can tolerate the taint blue. So with all the taints and tolerations in place, this is how the pods  
+  would be scheduled.
+- The scheduler tries to place pod A on node one, but due to the taint it is thrown off and it goes to node two.
+- The scheduler then tries to place pod B on node one, but again, due to the taint, it is thrown off and is placed on node three, which 
+  happens to be the next free node.
+- The scheduler then tries to place pod C to the node one.
+- It is thrown off again and ends up on node two.
+- And finally the scheduler tries to place pod D on node one.
+- Since the pod is tolerant to node one, it goes through.
+- So remember, taints are set on nodes and tolerations are set on pods.
+
+### How to apply taints ?
+![How_taints](https://github.com/007chiragshah/Kubernetes/assets/131476637/91573d32-f473-489e-9e1b-d8eb7055114f)
+
+- Use the kubectl taint nodes command to taint a node specify the name of the node to taint followed by the taint itself, which is a key value 
+  pair.
+- For example, if you would like to dedicate the node to pods in application blue, then the key value pair would be app=blue.
+- The taint effect defines what would happen to the pods if they do not tolerate the taint.
+- There are three taint effects:
+  1. no schedule - which means the pods will not be scheduled on the node, which is what we have been discussing. 
+  2. Prefer no schedule - which means the system will try to avoid placing a pod on the node, but that is not guaranteed.
+  3. no execute - which means that new pods will not be scheduled on the node and existing pods on the node, if any, will be evicted
+                  if they do not tolerate the taint.
+- These pods may have been scheduled on the node before the taint was applied to the node.
+- An example command would be to taint node one with the key value pair app=blue and an effect of no schedule.
+
+### How to apply tolerations ?
+

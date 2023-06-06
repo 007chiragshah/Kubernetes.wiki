@@ -788,3 +788,109 @@
 - So once you use the applied command, going forward, whenever a change is made the apply command compares all three sections.
 - The local part definition file, the live object configuration, and the last applied configuration stored within the live object configuration file, for 
   deciding what changes are to be made to the live configuration, similar to what we saw in the previous slide.
+
+***
+# Schedulers
+## Manual Scheduling
+![how scheduler works](https://github.com/007chiragshah/Kubernetes/assets/131476637/e7994a5a-49c8-4273-b7e3-872759252b66)
+
+- What do you do when you do not have a scheduler in your cluster?
+- You probably do not want to rely on the built-in scheduler, and instead want to schedule the pod yourself.
+- So how exactly does a scheduler work in the backend?
+- Let's start with a simple pod definition file.
+- Every pod has a field called Node Name that, by default, is not set.
+- You don't typically specify this field when you create the pod manifest file. Kubernetes adds it automatically.
+- The scheduler goes through all the pods and looks for those that do not have this property set.
+- Those are the candidates for scheduling. It then identifies the right node for the pod by running the scheduling algorithm.
+- Once identified, it schedules the pod on the node by setting the node name property to the name of the node by creating a binding object.
+
+### No Schedular
+![no schedular](https://github.com/007chiragshah/Kubernetes/assets/131476637/8b1c0463-7e82-48a4-9e7e-5c0a5818965c)
+
+- So if there is no scheduler to monitor and schedule nodes, what happens?
+- The pods continue to be in a pending state. So what can you do about it?
+- You can manually assign pods to nodes yourself.
+- Well, without a scheduler, the easiest way to schedule a pod is to simply set the node name field to the name of the node in your pod specification 
+  file while creating the pod.
+- The pod then gets assigned to the specified node.
+- You can only specify the node name at creation time.
+
+![no schedular_post](https://github.com/007chiragshah/Kubernetes/assets/131476637/5b343972-58f9-4331-88d7-9b5a21fc03a2)
+
+- What if the pod is already created and you want to assign the pod to a node? Kubernetes won't allow you to modify the node name property of a pod, so 
+  another way to assign a node to an existing pod is to create a binding object and send a POST request to the pod's binding API, thus mimicking what the 
+  actual scheduler does.
+- In the binding object, you specify a target node with the name of the node, then send a POST request to the pod's binding API with the data set to the 
+  binding object in a JSON format.
+- So you must convert the YAML file into its equivalent JSON form.
+
+***
+## Labels and Selector
+- Labels and selectors are a standard method to group things together.
+- Say, you have a set of different species a user wants to be able to filter them based on different criteria, such as based on their class or kind
+  if they are domestic or wild or say, by their color.
+- And not just group, you want to be able to filter them based on criteria such as all green animals or with multiple criteria such as everything green
+  that is also a bird.
+- Whatever that classification may be, you need the ability to group things together and filter them based on your needs and the best way to do that is 
+  with labels.
+- Labels are properties attached to each item so you add properties to each item for their class, kind, and color.
+- Selectors help you filter these items.
+- For example, when you say class equals mammal, we get a list of mammals, and when you say color equals green, we get the green mammals.
+- We see labels in selectors used everywhere, such as the keywords you tag to YouTube videos or blogs that help users filter and find the right content.
+= We see labels added to items in an online store that help you add different kinds of filters to view your products.
+- So, how are labels and selectors used in Kubernetes?
+
+![labels_selector](https://github.com/007chiragshah/Kubernetes/assets/131476637/6fab0902-cce6-4496-8532-9b7c59658da2)
+
+- We have created a lot of different types of objects in Kubernetes, pods, services, replica sets, deployments, et cetera.
+- For Kubernetes, all of these are different objects. Over time, you may end up having hundreds or thousands of these objects in your cluster.
+
+![filters](https://github.com/007chiragshah/Kubernetes/assets/131476637/dc63cd65-1fd9-4722-8768-5132c400d41f)
+
+- Then you will need a way to filter and view different objects by different categories, such as to group objects by their type or view objects by 
+  application or by their functionality.
+- Whatever it may be, you can group and select objects using labels and selectors.
+- For each object, attach labels as per your needs, like app, function, et cetera.
+
+![Labels](https://github.com/007chiragshah/Kubernetes/assets/131476637/524235cb-c63b-454b-af7c-834902f0e718)
+
+- Then, while selecting, specify a condition to filter specific objects.
+- For example, app equals app one.
+- So how exactly do you specify labels in Kubernetes?
+
+![labels_yamlfil](https://github.com/007chiragshah/Kubernetes/assets/131476637/69e51cd5-7ab0-42aa-914c-35678d9bec20)
+
+- In a pod definition file, under metadata, create a section called labels.
+- Under that, add the labels in a key value format like this.
+- You can add as many labels as you like.
+
+![select_kubectl](https://github.com/007chiragshah/Kubernetes/assets/131476637/3b7518c6-6c6e-4d14-8a8a-912dc811c355)
+
+- Once the pod is created, to select the pod with the labels, use the cube control get pods command along with the selector option and specify the 
+  condition like app equals app one.
+- Now, this is one use case of labels and selectors.
+- Kubernetes objects use labels and selectors internally to connect different objects together.
+
+![replica_set](https://github.com/007chiragshah/Kubernetes/assets/131476637/6933f3cf-58b4-4f09-bf18-b2150d1139bf)
+
+- For example, to create a replica set consisting of three different pods, we first label the pod definition and use selector in a replica set to group 
+  the pods.
+- In a replica set definition file, you will see labels defined in two places.
+- Note that this is an area where beginners tend to make a mistake.
+- The labels defined under the template section are the labels configured on the pods.
+- The labels you see at the top are the labels of the replica set itself.
+- We are not really concerned about the labels of the replica set for now because we are trying to get the replica set to discover the pod.
+- The labels on the replica set will be used if you were to configure some other object to discover the replica set. 
+- In order to connect the replica set to the pod, we configure the selector field under the replica set specification to match the labels defined on the 
+  pod.
+- A single label will do if it matches correctly.
+- However, if you feel there could be other pods with the same label but with a different function, then you could specify both the labels to ensure that 
+  the right parts are discovered by the replica set.
+- On creation, if the labels match, the replica set is created successfully.
+- It works the same for other objects like a service.
+- When a service is created, it uses the selector defined in the service definition file to match the labels set on the pods in the replica set 
+  definition file.
+- Finally, let's look at annotations.
+- While labels and selectors are used to group and select objects, annotations are used to record other details for informatory purpose.
+- For example, tool details like name, version, build information, et cetera, or contact details, phone numbers, email IDs, et cetera that may be used 
+  for some kind of integration purpose.

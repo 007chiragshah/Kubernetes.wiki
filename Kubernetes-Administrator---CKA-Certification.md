@@ -1845,3 +1845,23 @@ So that's another option that can be explored.
 - So we will discuss more about HA setup in another section.
 - In case you do have multiple masters, just remember that you can pass in this additional parameter to set a log object name, and this is to 
   differentiate the new custom scheduler from the default election process.
+
+### Use Custome Scheduler
+![custom_sched](https://github.com/007chiragshah/Kubernetes/assets/131476637/33de3b85-1ba6-4161-a6ca-12f40698b9b9)
+
+- So when you run the get pods command in the kube-system namespace, you can then see the new custom scheduler running.
+- So this is if you ran it as a pod, and if you run as a deployment, then you'll probably see a slightly different naming convention but 
+  you'll be able to see the pod there.
+- Just make sure you're checking the right namespace.
+- Now, once we have deployed that custom scheduler, the next step is to configure a pod or a deployment to use this new scheduler.
+- So how do you use our custom scheduler? So here we have a pod definition file and what we need to do is add a new field called scheduler 
+  name and specify the name of the new scheduler, and that's basically it.
+- This way when the pod is created, the right scheduler gets picked up and the scheduling process works.
+- Now, we now create the pod using the kubectl create command.
+- If the scheduler was not configured correctly, then the pod will continue to remain in a pending state.
+- And if everything is good, then the pod will be in a running state.
+- So if the pod is in a pending state, then you can look at the logs under the pod describe command, the kubectl describe command.
+- And you'll mostly notice that the scheduler isn't configured correctly.
+
+***
+## 

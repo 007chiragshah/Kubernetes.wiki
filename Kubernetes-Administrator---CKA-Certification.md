@@ -1784,3 +1784,64 @@ So that's another option that can be explored.
 - Static pods can be used to deploy the Kubernetes control plane components itself.
 - Both static pods and pods created by daemon sets are ignored by the kube scheduler.
 - The kube scheduler has no effect on these pods.
+
+***
+## Multiple Schedulers
+![multiple_scheduler](https://github.com/007chiragshah/Kubernetes/assets/131476637/14a1bb27-1884-47c5-a45b-9c345112e6e4)
+
+- Now, we have seen how the default scheduler works in Kubernetes in the previous lectures.
+- It has an algorithm that distributes pods across nodes evenly, as well as takes into consideration various conditions we specify through 
+  tains and tolerations and node affinity, et cetera.
+- But what if none of these satisfies your needs? Say you have a specific application that requires its components to be placed on nodes  
+  after performing some additional checks?
+- So you decide to have your own scheduling algorithm to place pods on nodes so that you can add your own custom conditions and checks in it.
+- Kubernetes is highly extensible. You can write your own Kubernetes scheduler program, package it and deploy it as the default scheduler or 
+  as an additional scheduler in the Kubernetes cluster.
+- That way all of the other applications can go through the default scheduler.
+- However, some specific applications that you may choose can use your own custom scheduler.
+- So your Kubernetes cluster can have multiple schedulers at a time. When creating a pod or a deployment, you can instruct Kubernetes to have 
+  the pod scheduled by a specific scheduler.
+
+### How it done?
+![how_schedule_create](https://github.com/007chiragshah/Kubernetes/assets/131476637/eb654397-1b23-47fe-b0ae-8bf5f5d94270)
+
+- Now, when there are multiple schedulers, they must have different names so that we can identify them as separate schedulers.
+- So the default scheduler is named default scheduler. And this name is configured in a kube-scheduler configuration file that looks like  
+  this.
+- Now, the default scheduler doesn't really need one because if you don't specify a name, it sets the name to a default scheduler.
+- But this is how it would look if you were to create one. And for the other schedulers,
+- we could create a separate configuration file and set the scheduler name like this.
+
+### Deploy Additional Schedular
+![deploy_add_scheuler](https://github.com/007chiragshah/Kubernetes/assets/131476637/5bce5f4a-453d-4990-80d2-a4a90f638515)
+
+- So let's start with the most simplest way of deploying an additional scheduler.
+- Now, we earlier, we saw how to deploy the Kubernetes kube-scheduler.
+- We download the kube-scheduler binary and run it as a service with a set of options.
+- Now, to deploy an additional scheduler, you may use the same kube-scheduler binary or use one that you might have built for yourself,
+- which is what you would do if you needed the scheduler to work differently.
+- In this case, we're going to use the same binary to deploy the additional scheduler. And this time, we point the configuration to the 
+  custom configuration file that we created.
+- So each scheduler uses a separate configuration file and with each file having its own scheduler name.
+- And note that there are other options to be passed in, such as the kubeconfig file to authenticate into the Kubernetes API but I'm just 
+  skipping that for now just to keep it super simple.
+- This is not how you would deploy a custom scheduler 99% of the time today because with kubeadm deployment, all the control plane components  
+  run as a pod or a deployment within the Kubernetes cluster.
+- So let's look at another way.
+ 
+![deploy_sched_another_way](https://github.com/007chiragshah/Kubernetes/assets/131476637/89a116fb-1a4e-4da8-babb-bbb7d9ac54d7)
+
+- So let's look at how it works if you were to deploy the scheduler as a pod.
+- So we create a pod definition file and specify the kubeconfig property, which is the path to the scheduler conf file that has the 
+  authentication information to connect to the Kubernetes API server.
+- We then pass in our custom kube-scheduler configuration file as a config option to the scheduler.
+- Note that we have the scheduler name specified in the file.
+- So that's how the name gets picked up by the scheduler.
+- Now, another important option to look here is the leader elect option And this goes into the kube-scheduler configuration.
+- The leader elect option is used when you have multiple copies of the scheduler running on different master nodes as a high-availability  
+  setup where you have multiple master nodes with the Kubernetes scheduler process running on both of them.
+- If multiple copies of the same scheduler are running on different nodes, only one can be active at a time, and that's where the leader  
+  elect option helps in choosing a leader who will lead the scheduling activities.
+- So we will discuss more about HA setup in another section.
+- In case you do have multiple masters, just remember that you can pass in this additional parameter to set a log object name, and this is to 
+  differentiate the new custom scheduler from the default election process.

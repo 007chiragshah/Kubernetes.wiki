@@ -2087,3 +2087,324 @@ So that's another option that can be explored.
 
 ***
 ## Commands
+- Learned in Docker - 
+   - https://github.com/007chiragshah/Docker/wiki/Docker-Beginners#docker-container-life
+   - https://github.com/007chiragshah/Docker/wiki/Docker-Beginners#cmd-vs-entry-point
+
+***
+## commands and Arguments
+![cmd_args_kubernetes](https://github.com/007chiragshah/Kubernetes/assets/131476637/34d3fad8-42d0-4c73-b3f9-8059f4c8c6a1)
+
+- In the previous lecture, we created a simple docker image that sleeps for a given number of seconds.
+- We named it Ubuntu sleeper and we ran it using the docker command: docker run ubuntu-sleeper.
+
+By default, it sleeps for five seconds
+
+but you can override it by passing a command line argument.
+
+We will now create a pod using this image.
+
+We start with a blank pod definition template,
+
+input the name of the pod, and specify the image name.
+
+When this pod is created,
+
+it creates a container from the specified image,
+
+and the container sleeps for five seconds before exiting.
+
+Now, if you need the container to sleep for 10 second,
+
+as in the second command,
+
+how do you specify the additional argument
+
+in the pod definition file?
+
+Anything that is appended to the docker run command
+
+will go into the args property of the pod definition file,
+
+in the form of an array like this.
+
+Let us try to relate that
+
+to the docker file we created earlier.
+
+The docker file has an entry point,
+
+as well as a cmd instruction specified.
+
+The entry point is the command that is run at startup,
+
+and the cmd is the default parameter passed to the command.
+
+With the args option in the pod definition file,
+
+we override the cmd instruction in the docker file.
+
+But what if you need to override the entry point,
+
+say from sleep to an imaginary sleep 2.0 command?
+
+In the Docker world, we would run the docker run command
+
+with the entry point option set to the new command.
+
+The corresponding entry in the pod definition file
+
+would be using a command field.
+
+The command field corresponds to entry point instruction
+
+in the docker file.
+
+So to summarize, there are two fields that correspond
+
+to two instructions in the docker file.
+
+The command field overrides the entry point instruction,
+
+and the args field overrides the command instruction
+
+in the docker file.
+
+Remember, it is not the command field
+
+that overrides the cmd instruction in the docker file.
+
+Well, that's it about commands and arguments in Kubernetes.
+
+***
+##  Environment Variables in kubernetes
+![Env_Var_in_kubet](https://github.com/007chiragshah/Kubernetes/assets/131476637/c577dd68-768b-4e04-9ec7-6ad5333d29f2)
+
+- In this lecture we will see how to set an environment variable in Kubernetes.
+
+Given a pod definition file, which uses the same image
+
+as the docker command we ran in the last lecture.
+
+To set an environment variable, use the ENV property.
+
+ENV is array, so every item under the ENV property starts
+
+with a dash indicating an item in the array.
+
+Each item has a name and a value property.
+
+The name is a name of the environment variable
+
+made available with the container,
+
+and the value is its value.
+
+- What we just saw was a direct way of specifying the environment variables using your plain key value pair format.
+
+- However, there are other ways of setting the environment variables such as using config maps and secrets.
+
+![Env_Value_types](https://github.com/007chiragshah/Kubernetes/assets/131476637/715950dc-9025-4b65-bed7-bdbcc873539c)
+
+The difference in this case is
+
+that instead of specifying value, we say value from
+
+and then a specification of config map or secret.
+
+We will discuss about config maps
+
+and secret keys in the upcoming lectures.
+
+***
+## Config Maps
+![config_map](https://github.com/007chiragshah/Kubernetes/assets/131476637/0873d643-d6ce-4978-ae86-051618309a9b)
+
+- In this lecture, we will discuss how to work
+
+with configuration data in Kubernetes.
+
+In the previous lecture,
+
+we saw how to define environment variables
+
+In a pod definition file.
+
+- When you have a lot of pod definition files, it will become difficult to manage the environment data stored within the query's files.
+
+![pod_use_config_map](https://github.com/007chiragshah/Kubernetes/assets/131476637/7450fd5c-6b09-4199-8ec2-4f2da023cf56)
+
+- We can take this information out of the pod definition file
+
+and manage it centrally using configuration maps.
+
+Config maps are used to pass configuration data
+
+in the form of key value pairs in Kubernetes.
+
+When a pod is created, inject the config map into the pod
+
+so the key value pairs are available
+
+as environment variables
+
+for the application hosted inside the container
+
+in the pod.
+
+### Create Config Map
+![config_map_method](https://github.com/007chiragshah/Kubernetes/assets/131476637/635b0edc-fdfa-47f1-bbbb-6f968cedeb50)
+
+Just like any other Kubernetes object, there are two ways
+
+of creating a config map.
+
+The imperative way without using a config map
+
+definition file, and the declarative way,
+
+by using a config map definition file.
+
+If you do not wish to create a config map definition file,
+
+you could simply use the Kube control, create config
+
+map command, and specify the required arguments.
+
+### Imperative Way
+
+- With this method,
+
+you can directly specify the key valued pairs
+
+in the command line.
+
+To create a config map of the given values,
+
+run the Kube control create config map command.
+
+The command is followed
+
+by the config name and the option from literal.
+
+The from literal option is used to specify the
+
+key value pairs in the command itself.
+
+In this example, we are creating a config map
+
+by the name app config
+
+with a key value pair of app color equals blue.
+
+If you wish to add additional key value pairs,
+
+simply specify the from literal options multiple times.
+
+However, this will get complicated when
+
+you have too many configuration items.
+
+Another way to input configuration data is through a file.
+
+Use the from file option to specify a path
+
+to the file that contains the required data.
+
+The data from this file is read and stored under the name
+
+of the file.
+
+### declarative Way
+
+![declarative_config_map](https://github.com/007chiragshah/Kubernetes/assets/131476637/8d5d6abf-6e6f-459b-83c1-15c91361fc4f)
+
+- Let us now look at the declarative approach.
+
+For this, we create a definition file, just like how we did
+
+for the pod.
+
+The file has a apiVersion, kind metadata,
+
+and instead of spec, here we have data.
+
+The apiVersion is V1, the kind is config map.
+
+Under metadata, we specify a name for the config map.
+
+We will call it app config.
+
+Under data, and the configuration data,
+
+in a key value format.
+
+Run the Kube control, create command
+
+and specify the configuration file name.
+
+So, that creates the app config, config map with the values
+
+we specify.
+
+You can create as many config maps
+
+as you need in the same way for various different purposes.
+
+### View Config Map
+![view _config Map](https://github.com/007chiragshah/Kubernetes/assets/131476637/aa6c4910-8ca6-4fdc-9c76-148601dd95b9)
+
+- maps appropriately,
+
+as To view config maps, run the Kube control
+
+get config maps command.
+
+This lists the newly created config map named app config.
+
+The describe config maps command lists the
+
+configuration data as well under the data section.
+
+### config map in pods 
+![config_Maps_in_Pod](https://github.com/007chiragshah/Kubernetes/assets/131476637/1b3a65fb-83fb-4716-9fe1-d384980cfca8)
+
+- Now that we have the config map created,
+
+let us proceed with step two, configuring it with a pod.
+
+Here I have a simple pod definition file
+
+that runs my simple web application.
+
+To inject an environment variable,
+
+add a new property to the container called ENV from.
+
+The ENV from property is a list.
+
+So, we can pass as many environment variables as required.
+
+![configINpods](https://github.com/007chiragshah/Kubernetes/assets/131476637/0194b39b-f620-4026-a100-6589ab7d4a82)
+
+- What we just saw was using config maps to
+
+inject environment variables.
+
+There are other ways to inject configuration data into pods.
+
+You can inject it as a single environment variable
+
+or, you can inject the whole data as files in a volume.
+
+Each item in the list corresponds to config map item.
+
+Specify the name of the config map we created earlier.
+
+This is how we inject a specific config map
+
+from the ones we created before.
+
+Creating the pod definition file now
+
+creates a web application with a blue background.

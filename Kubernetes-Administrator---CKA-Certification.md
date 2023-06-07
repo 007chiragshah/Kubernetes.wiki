@@ -1627,3 +1627,361 @@ by all the pods together to be 10
 and memory to be 10 gibibyte as well, right?
 
 So that's another option that can be explored.
+
+***
+## Deamon Sets
+![daemon_set](https://github.com/007chiragshah/Kubernetes/assets/131476637/ad51bcdd-b486-40f2-9856-dfe6d0523ddf)
+
+
+- So far we have deployed various pods on different nodes in our cluster.
+- With the help of ReplicaSets and deployments we made sure multiple copies of our applications are made available across various different worker nodes.
+- DaemonSets are like ReplicaSets, as in it helps you deploy multiple instances of pods. But it runs one copy of your pod on each node in your cluster.
+- Whenever a new node is added to the cluster, a replica of the pod is automatically added to that node and when a node is removed the pod is 
+  automatically removed.
+- The DaemonSet ensures that one copy of the pod is always present in all nodes in the cluster.
+
+
+### Daemon Set - Use Cases
+- So what are some use cases of DaemonSets?
+
+![Daemon-Use-cases](https://github.com/007chiragshah/Kubernetes/assets/131476637/005485bc-a69e-4876-b7f0-9c7f2dabb364)
+
+- Say you would like to deploy a monitoring agent or log collector on each of your nodes in the cluster, so you can monitor your cluster better.
+- A DaemonSet is perfect for that as it can deploy your monitoring agent in the form of a pod in all the nodes in your cluster.
+- Then you don't have to worry about adding or removing monitoring agents from these nodes when there are changes in your cluster as the DaemonSet will 
+  take care of that for you.
+- Earlier, while discussing the Kubernetes architecture, we learned that one of the worker node components that is required on every node in the cluster
+  is a kube-proxy.
+- That is one good use case of DaemonSets.
+- The kube-proxy component can be deployed as a DaemonSet in the cluster.
+- Another use case is for networking. Networking solutions like Vivenet requires an agent to be deployed on each node in the cluster.
+- We will discuss about networking concepts in much more detail later during this course, but I just wanted to point it out here for now.
+
+### Definition file for Daemon Sets
+![deamonset-definition](https://github.com/007chiragshah/Kubernetes/assets/131476637/053a6bd0-543a-4d76-a345-57fcc2b9eaaf)
+
+- Creating a DaemonSet is similar
+
+to the ReplicaSet creation process.
+
+It has nested pod specification under the template section
+
+and selectors to link the DaemonSet to the pods.
+
+A DaemonSet definition file has a similar structure.
+
+We start with the API version, kind, metadata and spec.
+
+The API version is apps we want,
+
+kind is DaemonSet instead of ReplicaSet.
+
+We will set the name to Monitoring Daemon.
+
+Under spec,
+
+you have a selector and a pod specification template.
+
+It's almost exactly like the ReplicaSet definition,
+
+except that the kind is a DaemonSet.
+
+Ensure the labels in the selector
+
+matches the ones in the pod template.
+
+Once ready, create the DaemonSet
+
+using the kube control, Create DaemonSet command.
+
+To view the create DaemonSet run the kube control,
+
+Get DaemonSet command.
+
+And of course, to view more details,
+
+run the kube control, Describe DaemonSet command.
+
+
+### how does a DaemonSet work?
+![deamon_Set_work](https://github.com/007chiragshah/Kubernetes/assets/131476637/994b8eba-6acf-45b8-a52a-9d6d116ef9b6)
+
+How does it schedule pods on each node
+
+and how does it ensure that every node has a pod?
+
+If you were asked to schedule a pod
+
+on each node in the cluster,
+
+how would you do it?
+
+In one of the previous lectures in this section
+
+we discussed
+
+that we could set the node name property on the pod
+
+to bypass the scheduler
+
+and get the pod placed on a node directly.
+
+So that's one approach.
+
+On each pod set the node name property in its specification
+
+before it is created.
+
+And when they are created they automatically land
+
+on the respective nodes.
+
+So that's how it used to be
+
+until Kubernetes version 1.12.
+
+From version 1.12 onwards
+
+the DaemonSet uses the default scheduler
+
+and node affinity rules that we learned
+
+in one of the previous lectures to schedule pods on nodes.
+
+***
+## Static Pods
+![Static-Node](https://github.com/007chiragshah/Kubernetes/assets/131476637/31c57274-fc16-41ee-a763-1db201516b2d)
+
+- Earlier in this course, we talked about
+
+the architecture and how the kubelet functions
+
+as one of the many control plane components in Kubernetes.
+
+The kubelet relies on the kube API server
+
+for instructions on what parts to load on its node,
+
+which was based on a decision made by the kube scheduler
+
+which was stored in the etcd data store.
+
+What if there was no kube API server and kube scheduler
+
+and no controllers and no etcd cluster?
+
+What if there was no master at all?
+
+What if there were no other nodes?
+
+What if you're all alone in the sea by yourself,
+
+not part of any cluster?
+
+Is there anything that the kublet can do
+
+as the captain on the ship?
+
+Can it operate as an independent node?
+
+If so, who would provide the instructions required to
+
+create those pod?
+
+Well, the kubelet can manage a node independently.
+
+On the ship host we have the kubelet installed,
+
+and of course we have Docker as well to run containers.
+
+There is no Kubernetes cluster,
+
+so there are no kube API server or anything like that.
+
+The one thing that the kubelets knows to do is create pods.
+
+But we don't have an API server here to provide pod details.
+
+By now we know that to create a pod
+
+you need the details of the pod in a pod definition file.
+
+But how do you provide the pod definition file
+
+to the kubelet without a kube API server?
+
+You can configure the kubelet to read the pod
+
+definition files from a directory on the server
+
+designated to store information about pods.
+
+Place the pod definition files in this directory.
+
+The kubelet periodically checks this directory for files,
+
+reads these files, and creates pods on the host.
+
+Not only does it create the pod, it can ensure
+
+that the pod stays alive.
+
+If the application crashes,
+
+the kubelet attempts to restart it.
+
+If you make a change to any of the file
+
+within this directory, the kubelet recreates the pod
+
+for those changes to take effect.
+
+If you remove a file from this directory,
+
+the pod is deleted automatically.
+
+So these pods that are created by the kubelet on its own,
+
+without the intervention from the API server or rest
+
+of the Kubernetes cluster components,
+
+are known as static pods.
+
+- Remember, you can only create pods this way.
+
+You cannot create replica sets or deployments or services
+
+by placing a definition file in the designated directory.
+
+They're all concepts part of the whole Kubernetes
+
+architecture that requires other cluster plane components
+
+like the replication and deployment controllers, etc.
+
+The kubelet works at a pod level
+
+and can only understand pods, which is why it is able
+
+to create static pods this way.
+
+So what is that designated folder
+
+and how do you configure it?
+
+- It could be any directory on the host, and the location of that directory is passed in to the kubelet as an option while running the service.
+
+![manifest_path](https://github.com/007chiragshah/Kubernetes/assets/131476637/bfc1ab7c-3361-4c76-89c5-38821b2d162e)
+
+- The option is named pod manifest path and here it is set to etsy Kubernetes manifest folder.
+- There's also another way to configure this.
+
+![static-pod-path](https://github.com/007chiragshah/Kubernetes/assets/131476637/66d95304-6d1a-4775-8d09-1163111bdb95)
+
+- Instead of specifying the option directly in the kubelet.service file, you could provide a pod to another config file using the config option and 
+  define the directory path as static pod path in that file.
+- Clusters set up by the kube admin tool uses this approach.
+- If you're inspecting an existing cluster, you should inspect this option of the kubelet to identify the path to the directory.
+- You will then know where to place the definition file for your static pods.
+- So keep this in mind when you go through the labs.
+- You should know to view and configure this option irrespective of the method used to set up the cluster.
+- First, check the option pod manifest path in the kubelet service file. If it's not there, then look for the config option and identify the file used as 
+  the config file, and then within the config file, look for the static pod path option.
+- Either of this should give you the right path.
+- Once the static pods are created, you can view them by running the Docker ps command.
+- So why not the kube control command as we have been doing so far? Remember, we don't have the rest of the Kubernetes cluster yet.
+- So the kube control utility works with the kube API server.
+- Since we don't have an API server now, no kube control utility, which is why we are using the Docker command.
+- So then how does it work when the node is part of a cluster, when there is an API server requesting the kubelet to create pods?
+- Can the kubelet create both kinds of pods at the same time? Well, the way the kubelet works is it can take in requests for creating pods from different 
+  inputs.
+- The first is through the pod definition files from the static pods folder, as we just saw.
+- The second is through an ACDP API endpoint. And that is how the kube API server provides input to kubelet.
+- The kubelet can create both kinds of pods, the static pods and the ones from the API server at the same time.
+- Well, in that case, is the API server aware of the static pods created by the kubelet? Yes, it is.
+- If you run the kube control, get pods command on the master node, the static pods will be listed as any other pod.
+- Well, how is that happening? When the kubelet creates a static pod, if it is a part of a cluster, it also creates a mirror object in the kube API 
+  server.
+- What you see from the kube API server is just a read only mirror of the pod.
+- You can view details about the pod but you cannot edit or delete it like the usual pods.
+- You can only delete them by modifying the files from the nodes manifest folder.
+- Note that the name of the pod is automatically appended with the node name, in this case, node 01.
+
+### Use Cases
+![sp_uc](https://github.com/007chiragshah/Kubernetes/assets/131476637/49a07ffb-6dff-4933-a1bc-82f63e7aa1b5)
+
+- Since static pods are not dependent on the
+
+Kubernetes control plane,
+
+you can use static pods to deploy the control
+
+plane components itself as pods on a node.
+
+Well, start by installing kubelet on all the master nodes
+
+then create pod definition files that uses Docker images
+
+of the various control plane components
+
+such as the API server controller at cd, etc.
+
+Place the definition files
+
+in the designated manifest folder, and the kubelet
+
+takes care of deploying the control plane
+
+components themselves as pods on the cluster.
+
+This way, you don't have to download the binaries
+
+configure services, or worry about the services crashing.
+
+If any of these services were to crash,
+
+since it's a static pod, it will automatically be restarted
+
+by the kubelet needs and symbol.
+
+That's how the kube admin tool sets up a Kubernetes cluster.
+
+Which is why when you list the pods
+
+in the kube system namespace,
+
+you see the control plane components as pods
+
+in a cluster setup by the kube admin tool.
+
+### Difference between Daemon Set and Static Pods
+![difference_sp_ds](https://github.com/007chiragshah/Kubernetes/assets/131476637/46b7152d-174d-4ad9-b0a0-906b85b538e4)
+
+- Daemon sets, as we saw earlier,
+
+are used to ensure one instance of an application
+
+is available on all nodes in the cluster.
+
+It is handled by a daemon set controller
+
+through the kube API server.
+
+Whereas static pods, as we saw in this lecture,
+
+are created directly by the kubelet
+
+without any interference from the kube API server
+
+or rest of the Kubernetes control plane components.
+
+Static pods can be used to deploy the Kubernetes
+
+control plane components itself.
+
+Both static pods and pods created
+
+by daemon sets are ignored by the kube scheduler.
+
+The kube scheduler has no effect on these pods.

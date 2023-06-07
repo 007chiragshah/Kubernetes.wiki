@@ -1864,4 +1864,126 @@ So that's another option that can be explored.
 - And you'll mostly notice that the scheduler isn't configured correctly.
 
 ***
-## 
+## Scheduler Profile
+![scheduler_profile](https://github.com/007chiragshah/Kubernetes/assets/131476637/0b763a48-fdcf-4039-a74a-6e0c217f87d6)
+
+- So let's first recap how the Kubernetes scheduler works using this simple example of scheduling a pod to one of these four nodes that you 
+  can see here that are part of the Kubernetes cluster.
+- So here, we have our pod definition file and there's our pod.
+- It is waiting to be scheduled on one of these four nodes.
+- Now, it has a resource requirement of 10 CPU so it's only gonna be schedule on a node that has 10 CPU remaining.
+- And you can see the available CPU on all of these nodes that are listed here.
+- Now, it is not alone, there are some other pods that are waiting to be scheduled as well.
+- So the first thing that happens is that when these pods are created, the pods end up in a scheduling queue.
+- So this is where the pods wait to be scheduled.
+- So at this stage, pods are sorted based on the priority defined on the pods.
+- So in this case, our pod has a high priority set.
+- So, to set a priority, you must first create a priority class that looks like this and you should set it a name and set it a priority value.
+- In this case, it's set to 1 million so that's really high priority.
+- So, this is how pods with higher priority gets to the beginning of the queue to be scheduled first.
+- And so that sorting happens in this scheduling phase.
+- Then, our pod enters the filter phase.
+
+![filtering_phase](https://github.com/007chiragshah/Kubernetes/assets/131476637/f165ba0d-a7a3-4e74-be96-b93e5cbde865)
+
+- This is where nodes that cannot run the pod are filtered out.
+- So, in our case, the first two nodes do not have sufficient resources so do not have 10 CPU remaining so they are filtered out.
+- The next phase is the scoring phase.
+
+![scoring_phase](https://github.com/007chiragshah/Kubernetes/assets/131476637/31b5b86b-6021-4452-99d9-d8b076ee0d55)
+
+- So this is where nodes are scored with different weights. From the two remaining nodes, the scheduler associates a score to each node based 
+  on the free space that it will have after reserving the CPU required for that pod.
+- So, in this case, the first one has two left and the second node will have six left.
+- So, the second node gets a higher score. And so, that's the node that gets picked up.
+
+![Binding_Phase](https://github.com/007chiragshah/Kubernetes/assets/131476637/f820ae3e-65f2-4220-9f05-34910c626370)
+
+- And finally, in the binding phase,this is where the pod is finally bound to a node with the highest score.
+
+### Scheduling Plugins
+![sheduling_plugins](https://github.com/007chiragshah/Kubernetes/assets/131476637/daa92528-5c04-45a0-b499-54650b0215ac)
+
+- Now, all of these operations are achieved with certain plugins.
+- For example, while in the scheduling queue, it's the priority sort plugin that sorts the pods in an order based on the priority configured 
+  on the pods.
+- This is how parts with priority class gets higher priority over the other pods when scheduling.
+- In the filtering stage, it's the node resources fit plugin that identifies the notes that has sufficient resources required by the pods and 
+  filters out the nodes that doesn't.
+- Now, some other plugin examples that come into this particular stage are the node name plugin that checks if a pod has a node name mentioned 
+  in the pods spec and filters out all the nodes that does not match this name.
+- Another example is the node unschedulable plugin that filters out nodes that has the unschedulable flag set to true.
+- So, this is when you're on the drain, the cordon command on a node, which we will discuss later. But all the notes that has the   
+  unschedulable flags set are true, it's this particular plugin that makes sure that no pods are set on those nodes.
+- Now, in the scoring phase, again, the node resources fit plugin associates a score to each node based on the resource available on it and 
+  after the pod is allocated to it.
+- So, as you can see, a single plugin can be associated in multiple different phases. Another example of a plugin in this stage would be the 
+  image locality plugin that associates a high score to the nodes that already has the container image used by the pods among the different 
+  nodes.
+- Now, note that at this phase, the plugins do not really reject the pod placement on a particular node.
+- For example, in case of the image locality node, it ensures that pods are placed on a node that already has the image but if there are no 
+  nodes available, it will anyway place the pod on a node that does not even have the image.
+- So, it's just a scoring that happens at this stage.
+- And finally, in the binding phase, you have the default binder plugin that provides the binding mechanism.
+
+### Extension Points
+![Extension_Points](https://github.com/007chiragshah/Kubernetes/assets/131476637/9e67e6e7-cee7-41e1-9266-f92214a7079f)
+
+- Now, the highly extensible nature of Kubernetes makes it possible for us to customize what plugins go where and for us to write our own 
+  plugin and plug them in here.
+- And that is achieved with the help of what is called as extension points.
+- So, at each stage, there is an extension point to which a plugin can be plugged to.
+- In the scheduling queue, we have a queue sort extension to which the priority sort plugin is plugged to.
+- And then we have the filter extension, the score and the bind extension to which each of these plugins that we just talked about are plugged  
+  to.
+- As a matter of fact, there's more.
+- So, there are extensions before entering the filter phase called the pre-filter extension and after the filter phase called post filter.
+- And then there are pre-score before the score extension point and reserve after the extension point, the score extension point.
+- And then there's permit and pre-bind before the bind and post bind after the binding phase.
+- So, there are so many options available.
+- Basically you can get a custom code of your own to run anywhere in these points by just creating a plugin and plugging it into the  
+  respective kind of point that you want to plug it to.
+- And here is a little bit more details on some additional plugins that come by default that are associated with the different extension  
+  points.
+- As you can see, some of the plugins span across multiple extension points.
+- Some of them are just within a specific extension point.
+- So, that's what scheduling plugins and extension points are.
+- So the highly extensible nature of Kubernetes allows us to customize the way that these plugins are called and write our own scheduling 
+  plugin if needed.
+
+### Scheduler Profile Work
+![schedule+prof_worl](https://github.com/007chiragshah/Kubernetes/assets/131476637/381f4e52-3abb-4a4f-a442-44b50156d5e9)
+
+- let's look at how we can change the default behavior of how these plugins are called and how we can get our own plugins in there if it's 
+  really needed.
+- So, taking a step back, earlier we talked about deploying three separate schedulers each with a separate scheduler binary. So we have the  
+  the default scheduler and then the my scheduler and then the my scheduler 2.
+- Now, all of these are three separate scheduler binaries that are run with a separate scheduler config file associated with each of them.
+- Now, that's one way to deploy multiple schedulers.
+- Now the problem here is that since these are separate processes there is an additional effort required to maintain these separate processes
+  and also, more importantly, since they are separate processes, they may run into race conditions while making scheduling decisions.
+- For example, one scheduler may schedule a workload on a node without knowing that there's another scheduler scheduling a workload on that 
+  same node at the same time.
+- So, with the 1.18 release of Kubernetes, a feature to support multiple profiles in a single scheduler was introduced.
+
+![kube_new_rel_1_18](https://github.com/007chiragshah/Kubernetes/assets/131476637/9ab38a05-a480-4368-a832-b20e8dc2f970)
+
+- So now you can configure multiple profiles within a single scheduler in the configuration file by adding more entries to the list of  
+  profiles and for each profile, specify a separate scheduler name.
+- So this creates a separate profile for each scheduler which acts as a separate scheduler itself, except that now multiple schedulers are run 
+  in the same binary as opposed to creating separate binaries for each scheduler.
+- Now, how do you configure these different scheduler profiles to work differently?
+- Because right now, all of them just simply have different names.
+- So they're gonna work just like the default scheduler.
+- How do you configure them to work differently?
+
+![profile_conf](https://github.com/007chiragshah/Kubernetes/assets/131476637/804e372b-11a7-493d-bdb4-9d08db919b54)
+
+- Under each scheduler profile, we can configure the plugins the way we want to. For example, for the my scheduler 2 profile, I'm going to 
+  disable certain plugins like detained and toleration plugin and enable my own custom plugins.
+- For the my scheduler 3 profile, I'm going to disable all the pre score and score plugins.
+- So this is how that's going to look under the plug-in section, specify the extension point and enable or disable the plug-ins by name or a 
+  pattern as as shown in this case.
+- So, yeah, so that's about it.
+- I hope that gives you an overview of how schedulers and scheduler profiles work and how you can configure multiple scheduler profiles
+  in Kubernetes. 

@@ -1987,3 +1987,103 @@ So that's another option that can be explored.
 - So, yeah, so that's about it.
 - I hope that gives you an overview of how schedulers and scheduler profiles work and how you can configure multiple scheduler profiles
   in Kubernetes. 
+
+***
+# Logging and Monitoring
+## Monitor Cluster Components
+- So how do you monitor resource consumption on Kubernetes? Or more importantly, what would you like to monitor?
+- I'd like to know node-level metrics, such as the number of nodes in the cluster, how many of them are healthy, as well as performance 
+  metrics such as CPU, memory, network, and disc utilization, as well as pod-level metrics, such as the number of pods, and the performance 
+  metrics of each pod, such as the CPU and memory consumption on them.
+- So we need a solution that will monitor these metrics, store them, and provide analytics around this data.
+- As of this recording, Kubernetes does not come with a full-featured built-in monitoring solution.
+- However, there are a number of open-source solutions available today such as Metrics Server, Prometheus, the Elastic Stack, and proprietary  
+  solutions like Datadog and Dynatrace.
+- Heapster was one of the original projects that enabled monitoring and analysis features for Kubernetes.
+- You will see a lot of reference online when you look for reference architectures on monitoring Kubernetes. 
+
+### Metrics Server
+![Metrics_Server](https://github.com/007chiragshah/Kubernetes/assets/131476637/3f3d80ac-12b7-4ad3-b30c-aedc14651198)
+
+- However, Heapster is now deprecated, and a slimmed-down version was formed, known as the Metrics Server.
+- You can have one Metrics Server per Kubernetes cluster.
+- The Metrics Server retrieves metrics from each of the Kubernetes nodes and pods, aggregates them, and stores them in memory.
+- Note that the Metrics Server is only an in-memory monitoring solution and does not store the metrics on the disk.
+- And as a result, you cannot see historical performance data.
+- For that, you must rely on one of the advanced monitoring solutions we talked about earlier in this lecture.
+
+### How Metrics Generated?
+![How_Metrics_gen](https://github.com/007chiragshah/Kubernetes/assets/131476637/1b1eb4f8-b3bb-46b3-89f4-dfe9fc46b962)
+
+- So how are the metrics generated for the pods on these nodes?
+- Kubernetes runs an agent on each node known as the kubelet, which is responsible for receiving instructions from the Kubernetes API master 
+  server and running pods on the nodes.
+- The kubelet also contains a sub component known as the cAdvisor or Container Advisor.
+- cAdvisor is responsible for retrieving performance metrics from pods and exposing them through the kubelet API to make the metrics available 
+  for the Metrics Server.
+
+### Metrics Server - Getting Started
+![Metrics_getting_start](https://github.com/007chiragshah/Kubernetes/assets/131476637/ebaf8b51-71fe-4515-9101-1b749474a462)
+
+- If you're using minikube for your local cluster, run the command, minikube addons enable metrics-server.
+- For all other environments, deploy the Metrics Server by cloning the Metrics Server deployment files from the GitHub repository, and then 
+  deploying the required components using the kubectl create command.
+- This command deploys a set of pods, services, and roles to enable Metrics Server to pull for performance metrics from the nodes in the  
+  cluster.
+- Once deployed, give the Metrics Server some time to collect and process data. 
+
+![view](https://github.com/007chiragshah/Kubernetes/assets/131476637/73bf994d-0131-4ac9-9af5-681a496dd9cf)
+
+- Once processed, cluster performance can be viewed by running the command kubectl top node.
+- This provides the CPU and memory consumption of each of the node.
+- As you can see, 8% of the CPU on my master node is consumed which is about 166 millicores. 
+- Use the kubectl top pod command to view performance metrics of pods in Kubernetes.
+
+***
+## Application Logs
+![docker_run](https://github.com/007chiragshah/Kubernetes/assets/131476637/8320cf94-b555-4601-b8a4-6c62ee808e69)
+
+- Let us start with logging In Docker.
+- I run a Docker container called event-simulator, and all that it does is generate random events, simulating a web server.
+- These are events streamed to the standard output by the application.
+- Now, if I were to run the Docker container in the background in a detached mode using the -d option, I wouldn't see the logs.
+
+![docker_detach](https://github.com/007chiragshah/Kubernetes/assets/131476637/a33202d5-c811-4ba7-9e5d-6712df6b0cf5)
+
+- If I wanted to view the logs, I could use the docker logs command followed by the container id. The -f option helps us see the live log  
+  trail
+- Now back to Kubernetes, we create a pod with the same Docker image using the pod definition file.
+- Once the pod is running, we can view the logs using the kubectl logs command with the pod name.
+
+![log_Kubernetes](https://github.com/007chiragshah/Kubernetes/assets/131476637/d4675389-63c7-44ea-bab5-c374143c5897)
+
+- Use the -f option to stream the log's life just like the Docker command.
+- Now these logs are specific to the container running inside the pod.
+- As we learned before, Kubernetes pods can have multiple Docker containers in them.
+- In this case, I modify my pod definition file to include an additional container called image-processor.
+- If you run the kubectl logs command now with the pod name, which containers logs would it show?
+
+![mul_pod_run](https://github.com/007chiragshah/Kubernetes/assets/131476637/d695e56c-189a-4048-90ca-54550cb272df)
+
+- If there are multiple containers within a pod, you must specify the name of the container explicitly in the command.
+- Otherwise it would fail asking you to specify a name.
+- In this case, I will specify the name of the first container event-simulator, and that prints the relevant log messages.
+- Now that is the simple logging functionality implemented within Kubernetes, and that is all that an application developer really needs to 
+  know to get started with Kubernetes, and that is all you really need to know as part of the certification program.
+
+***
+# Application Lifecycle Management
+## Rollout and Versioning
+
+- Already done in beginner cource - https://github.com/007chiragshah/Kubernetes/wiki/Kubernetes-For-Beginers#deployments---update-and-rollback
+
+***
+## Configure Applications
+- Configuring applications comprises of understanding the following concepts:
+  - Configuring Command and Arguments on applications
+  - Configuring Environment Variables
+  - Configuring Secrets
+- We will see these next
+
+***
+## Commands

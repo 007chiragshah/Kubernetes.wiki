@@ -2408,3 +2408,233 @@ from the ones we created before.
 Creating the pod definition file now
 
 creates a web application with a blue background.
+
+***
+## Kubernetes Secrets
+![mysql](https://github.com/007chiragshah/Kubernetes/assets/131476637/6cc5c9bc-cd2c-4cfa-a041-c73e1ef8cec4)
+
+- Here we have a simple Python web application, that connects to MYSQL database. On success, the application displays a successful message.
+
+If you look closely into the code
+
+you will see the host name, username
+
+and password part coded.
+
+This is of course not a good idea.
+
+As we learn in the previous lecture,
+
+one option would be to move these values
+
+into a ConfigMap.
+
+- The ConfigMap stores configuration data in plain text format.
+
+![sq_with_config](https://github.com/007chiragshah/Kubernetes/assets/131476637/a192c53b-a404-4081-b378-d9887358cb4a)
+
+So while it would be okay to move the host name
+
+and username into a config map,
+
+it is definitely not the right place to store a password.
+
+This is where secrets come in.
+
+Secrets are used to store sensitive information
+
+like passwords or keys.
+
+They're similar to ConfigMaps
+
+except that they're stored in an encoded format.
+
+- As with ConfigMaps there are two steps involved in working with secrets.
+
+![secrete_ways](https://github.com/007chiragshah/Kubernetes/assets/131476637/eab7a344-4979-4099-98df-3258907fccb9)
+
+- First, create the secret and second, inject it into pod.
+
+There are two ways of creating a secret, the imperative way,
+
+without using a secret definition file.
+
+And the declarative way,
+
+by using a secret definition file
+
+### Imperative Way
+![secret_imperative](https://github.com/007chiragshah/Kubernetes/assets/131476637/dad645d7-5d65-4bd6-8b37-b4aab1a5fc41)
+
+- with the imperative method, you can directly
+
+specify the key value pairs in the command line itself.
+
+To create a secret of the given values,
+
+run the kubectl, create secret, generic command.
+
+The command is followed
+
+by the secret name and the option from literal.
+
+The from literal option is used to specify the
+
+key value pairs in the command itself.
+
+In this example, we are creating a secret
+
+by the name app secret
+
+with a key value pair DB_host=MySQL.
+
+If you wish to add additional key value pairs
+
+simply specify the from literal options multiple times.
+
+However, this could get complicated when
+
+you have too many secrets to pass in.
+
+Another way to input the secret data is through a file.
+
+Use the front file option to specify a path
+
+to the file that contains the required data.
+
+The data from this file is read and stored under the name
+
+of the file.
+
+### Declarative Way
+![secret_declarative](https://github.com/007chiragshah/Kubernetes/assets/131476637/19ad6889-dbb9-4b38-8e6c-75e604a0e8c3)
+
+- Let us now look at the declarative approach.
+
+For this, we create a definition file, just like how we did
+
+for the ConfigMap.
+
+The file has API version, kind, metadata and data.
+
+The API version is V1, kind is secret.
+
+Under metadata, specify the name of the secret.
+
+We will call it app secret, under data add the secret data
+
+in a key value format.
+
+However, one thing we discussed about secrets was
+
+that they're used to store sensitive data and are stored
+
+in an encoded format.
+
+Here we have specified the data in plain text
+
+which is not very safe.
+
+- So while creating a secret with a declarative approach, you must specify the secret values in an encoded format.
+
+![declarative_encoded](https://github.com/007chiragshah/Kubernetes/assets/131476637/40d69fe1-389f-4689-a777-675f48a1a0a1)
+
+- So you must specify the data in an encoded form like this.
+
+### How to convert plain text to encoded ?
+![encode_secret](https://github.com/007chiragshah/Kubernetes/assets/131476637/4af369d6-978c-47a7-aad3-26142755b873)
+
+- But how do you convert the data from plain text to an encoded format?
+
+On a Linux host, run the command echo-n,
+
+followed by the text you're trying to convert
+
+which is my SQL in this case.
+
+And pipe that to the base 64 utility.
+
+### View Secret
+![view_secret](https://github.com/007chiragshah/Kubernetes/assets/131476637/c2b9afa6-364f-4e55-aefe-a59cdf673619)
+
+- To view secrets, run the kubectl Get Secrets Command.
+
+This lists the newly created secret
+
+along with another secret previously created
+
+by Kubernetes for its internal purposes.
+
+To view more information on the newly created secret
+
+run the kubectl, describe secret command.
+
+This shows the attributes in the secret
+
+but hides the value themselves.
+
+To view the values as well.
+
+Run the kubectl, get secret command
+
+with the output displayed in a YAML format.
+
+Using the dash O option.
+
+You can now see the hand coded values as well.
+
+### Decode Secret
+![decode_secret](https://github.com/007chiragshah/Kubernetes/assets/131476637/c9f07e44-f46c-467d-97d7-a0417ccc7bfe)
+
+- Use the same base 64 command used earlier to encode it
+
+but this time add a decode option to it.
+
+Now, how do you decode encoded values?
+
+### Secret in Pod
+![secret_in_pod](https://github.com/007chiragshah/Kubernetes/assets/131476637/f166e151-c2b1-44c7-bd8c-47166e32b24a)
+
+- Here I have a simple pod definition file
+
+that runs my application.
+
+To inject an environment variable
+
+add a new property to the container called ENV from.
+
+The ENV from property is a list
+
+so we can pass as many environment variables as required.
+
+Each item in the list corresponds to a secret item
+
+specify the name of the secret we created earlier.
+
+Creating the pod definition file now makes the data
+
+in the secret available
+
+as environment variables for the application.
+
+- What we just saw was injecting secrets as environment variables into the pods.
+- There are other ways to inject secrets into pods.
+
+![secret_other_way](https://github.com/007chiragshah/Kubernetes/assets/131476637/a290fb5b-2376-4bee-b6f2-45ade0f450c8)
+
+- You can inject as single environment variables or inject the whole secret as files in a volume.
+- If you were to mount the secret as a volume in the pod.
+
+![secret_as_vol](https://github.com/007chiragshah/Kubernetes/assets/131476637/641ddf61-7c51-4dd2-810b-a651c58117a3)
+
+- Each attribute in the secret is created as a file with the value of the secret as its content.
+- In this case, since we have three attributes in our secret three files are created, and if we look at the contents of the DB password file, we see the 
+  password in it.
+
+
+### Note
+![notes](https://github.com/007chiragshah/Kubernetes/assets/131476637/76c97c2c-69f9-4778-85ae-a4883681dd96)
+
+
+***
+## 

@@ -1268,365 +1268,104 @@
 ### Behaviour - CPU
 ![CPU _behave](https://github.com/007chiragshah/Kubernetes/assets/131476637/9b378d67-cfbc-4733-99fd-bc991794d5e9)
 
-- Let's say there are two pods competing
-
-for CPU resources on the cluster.
-
-And when I say pod, I mean a container within a pod, right?
-
-So just keep that in mind.
-
-So without a resource or limit set,
-
-one pod can consume all the CPU resources on the node
-
-and prevent the second part of required resources.
-
-So of course this is not ideal.
-
-Now let's look at another case
-
-where we have no request specified,
-
-but we do have limits specified.
-
-In this case, Kubernetes automatically sets requests
-
-to the same as limits.
-
-For example, request and limits are assumed
-
-to be three, in this case,
-
-and each pod is guaranteed three vCPUs
-
-and no more than that as limits are also set to the same.
-
-The next one is where requests and limits are set.
-
-In this case, each pod gets
-
-a guaranteed number of CPU requests,
-
-which is one vCPU
-
-and can go up to the limits that are defined
-
-which is three vCPU, but not more.
-
-So this might look to be the most ideal scenario.
-
-However, the issue is that
-
-if pod one needs more CPU cycles for some reason
-
-and pod two isn't really consuming that many CPU cycles,
-
-then we don't want to limit pod one of CPU, right?
-
-So we'd like to allow pod one to use
-
-the available CPU cycles as long as pod two
-
-doesn't really need it.
-
-So if there are sufficient CPU cycles
-
-available on the system,
-
-then why not let the pods use them, right?
-
-So we don't want to unnecessarily limit resources
-
-of CPU cycles.
-
-So that is not really the ideal scenario
-
-and that's where the last scenario comes in.
-
-So setting requests but no limits.
-
-In this case, because requests are set,
-
-each pod is guaranteed one vCPU.
-
-However, because limits are not set when available,
-
-any pod can consume as many CPU cycles as available.
-
-But at any point in time,
-
-if pod two is requires additional CPU cycles
-
-or whatever it has requested,
-
-then it will be guaranteed it's requested CPU cycle.
-
-So this is the most ideal setup.
-
-Of course, there are cases where you absolutely
-
-may want to limit a pod of resources
-
-and in that case you may set limits.
-
-For example, a good use case
-
-for setting limits is our labs themselves
-
-where all the labs that you guys have been going through
-
-and accessing in as part of this course,
-
-they are hosted as containers on a cluster, right?
-
-And since it's made accessible to public
-
-and users can run any kind of workload that they want,
-
-we set limits to prevent a user
-
-from misusing the infrastructure
-
-to let's say perform Bitcoin mining
-
-or other resource consuming activities.
-
-So that works for us in that case.
-
-But in your case,
-
-if you don't want to restrict your application
-
-to consume additional CPU if needed,
-
-then you could consider not setting limits.
-
-But remember, if you were to do that,
-
-you need to make sure that all the pods
-
-have some requests set
-
-because that's the only way a pod
-
-will have resources guaranteed
-
-when there are no limits set for other pods, right?
-
-So if there is any pod that has no request set
-
-and there are no limits set for all the other pods,
-
-then it's possible that any pod
-
-could consume all of the memory,
-
-all the CPU that's available on the node
-
-and starve the pod that has no request defined.
-
-So just make sure that you'll have set requests
-
-for all the nodes.
-
-So a couple of things to note,
-
-the requests then limits may be different for each pod,
-
-but for the sake of simplicity,
-
-we are assuming that it's the same for both pods
-
-in these examples that I'm sharing here, right?
-
-But you can have absolutely different requests
-
-or limits set for each containers within each pod.
-
-So also note that these recommendations are just for CPU.
+- Let's say there are two pods competing for CPU resources on the cluster.
+- And when I say pod, I mean a container within a pod, right?
+- So just keep that in mind.
+- So without a resource or limit set, one pod can consume all the CPU resources on the node and prevent the second part of required resources.
+- So of course this is not ideal.
+- Now let's look at another case where we have no request specified, but we do have limits specified.
+- In this case, Kubernetes automatically sets requests to the same as limits.
+- For example, request and limits are assumed to be three, in this case, and each pod is guaranteed three vCPUs and no more than that as 
+  limits are also set to the same.
+- The next one is where requests and limits are set.
+- In this case, each pod gets a guaranteed number of CPU requests, which is one vCPU and can go up to the limits that are defined
+  which is three vCPU, but not more.
+- So this might look to be the most ideal scenario.
+- However, the issue is that if pod one needs more CPU cycles for some reason and pod two isn't really consuming that many CPU cycles, then we 
+  don't want to limit pod one of CPU, right?
+- So we'd like to allow pod one to use the available CPU cycles as long as pod two doesn't really need it.
+- So if there are sufficient CPU cycles available on the system, then why not let the pods use them, right?
+- So we don't want to unnecessarily limit resources of CPU cycles.
+- So that is not really the ideal scenario and that's where the last scenario comes in.
+- So setting requests but no limits.
+- In this case, because requests are set, each pod is guaranteed one vCPU.
+- However, because limits are not set when available, any pod can consume as many CPU cycles as available.
+- But at any point in time, if pod two is requires additional CPU cycles or whatever it has requested, then it will be guaranteed it's 
+  requested CPU cycle.
+- So this is the most ideal setup.
+- Of course, there are cases where you absolutely may want to limit a pod of resources and in that case you may set limits.
+- For example, a good use case for setting limits is our labs themselves where all the labs that you guys have been going through and 
+  accessing in as part of this course, they are hosted as containers on a cluster, right?
+- And since it's made accessible to public and users can run any kind of workload that they want, we set limits to prevent a user from 
+  misusing the infrastructure to let's say perform Bitcoin mining or other resource consuming activities.
+- So that works for us in that case.
+- But in your case, if you don't want to restrict your application to consume additional CPU if needed, then you could consider not setting 
+  limits.
+- But remember, if you were to do that, you need to make sure that all the pods have some requests set because that's the only way a pod will 
+  have resources guaranteed when there are no limits set for other pods, right?
+- So if there is any pod that has no request set and there are no limits set for all the other pods, then it's possible that any pod could 
+  consume all of the memory, all the CPU that's available on the node and starve the pod that has no request defined.
+- So just make sure that you'll have set requests for all the nodes.
+- So a couple of things to note, the requests then limits may be different for each pod, but for the sake of simplicity, we are assuming that  
+  it's the same for both pods in these examples that I'm sharing here, right?
+- But you can have absolutely different requests or limits set for each containers within each pod.
+- So also note that these recommendations are just for CPU.
 
 ### Behaviour Memory
 
 ![Memory Behaviour](https://github.com/007chiragshah/Kubernetes/assets/131476637/5b814c97-38e1-4920-8b2a-3298f8daf4e7)
 
 - So let's look at how it works for memory next.
-
-So it's kind of similar.
-
-So if you look at the memory, let's say there are two,
-
-in the first case, there are two pods competing
-
-for memory resources on the cluster.
-
-And without a resource or limit set,
-
-one pod can consume all the memory resources on the node
-
-and prevent the second part of required resources.
-
-So this is not ideal.
-
-Now let's look at the case
-
-where we have no requests specified,
-
-but we do have limits specified.
-
-And in this case, container is automatically
-
-sets request to the same as limits.
-
-So for example, our request
-
-and limits are assumed to be three gibibytes in this case.
-
-And each pod is guaranteed three gibibytes
-
-and no more as limits is also the same.
-
-The next one is where requests and limits are set.
-
-In this case, each pod gets a guaranteed amount of memory
-
-which is one gibibyte and can go up to the limits defined
-
-which is three gibibytes, but not more.
-
-And the last one is setting requests but no limits.
-
-In this case, because requests are set,
-
-each pod is guaranteed one gibibyte.
-
-However, because limits are not set when available,
-
-any pod can consume as much memory as available.
-
-And if pod two requests more memory to free up pod one,
-
-the only option available is to kill it.
-
-You know, because unlike CPU, we cannot throttle memory.
-
-Once memory is assigned to a pod,
-
-the only way to kind of retrieve it is to kill the pod
-
-and free up all the memory that are used by it.
+- So it's kind of similar.
+- So if you look at the memory, let's say there are two, in the first case, there are two pods competing for memory resources on the cluster.
+- And without a resource or limit set, one pod can consume all the memory resources on the node and prevent the second part of required 
+  resources. So this is not ideal.
+- Now let's look at the case where we have no requests specified, but we do have limits specified. And in this case, container is  
+  automatically sets request to the same as limits.
+- So for example, our request and limits are assumed to be three gibibytes in this case.
+- And each pod is guaranteed three gibibytes and no more as limits is also the same.
+- The next one is where requests and limits are set.
+- In this case, each pod gets a guaranteed amount of memory which is one gibibyte and can go up to the limits defined which is three 
+  gibibytes, but not more.
+- And the last one is setting requests but no limits.
+- In this case, because requests are set, each pod is guaranteed one gibibyte.
+- However, because limits are not set when available, any pod can consume as much memory as available.
+- And if pod two requests more memory to free up pod one, the only option available is to kill it.
+- You know, because unlike CPU, we cannot throttle memory.
+- Once memory is assigned to a pod, the only way to kind of retrieve it is to kill the pod and free up all the memory that are used by it.
 
 ### Limit Range
 ![LimitRange](https://github.com/007chiragshah/Kubernetes/assets/131476637/326b31a5-f788-4f28-b4e7-a5afda6a5a3f)
 
-- Okay, so now as we discussed before,
-
-by default, Kubernetes does not have resource requests
-
-or limits configured for pods.
-
-But then how do we ensure
-
-that every pod created has some default set?
-
-Now this is possible with limit ranges.
-
-So limit ranges can help you define default values
-
-to be set for containers in pods
-
-that are created without a request
-
-or limit specified in the pod-definition files.
-
-This is applicable at the name space level.
-
-So remember that.
-
-And this is an object.
-
-So you create a definition file
-
-with the apiVersion set to v1,
-
-kind set to LimitRange,
-
-and we'll give it a name cpu-resource-constraint.
-
-We then set the default limit to 500m,
-
-defaultRequests to the same as well.
-
-We will also specify a max cpu as one
-
-and a minimum as 100m.
-
-So the max refers to the maximum limit
-
-that can be set on a container in a pod
-
-and minimum refers to the minimum request
-
-a container in a pod can make.
-
-So these are of course some example values,
-
-not a recommendation or anything.
-
-So you must set whatever is best for your applications.
-
-So the same goes for memory.
-
-Use memory instead of CPU and specify the defaults
-
-and max and main values in this form.
-
-Note that these limits are enforced when a pod is created.
-
-So if you create or change a limit range,
-
-it does not affect existing pods.
-
-It'll only affect newer pods that are created
-
-after the limit range is created or updated.
+- Okay, so now as we discussed before, by default, Kubernetes does not have resource requests or limits configured for pods.
+- But then how do we ensure that every pod created has some default set?
+- Now this is possible with limit ranges.
+- So limit ranges can help you define default values to be set for containers in pods that are created without a request or limit specified in 
+  the pod-definition files.
+- This is applicable at the name space level. So remember that. And this is an object.
+- So you create a definition file with the apiVersion set to v1, kind set to LimitRange, and we'll give it a name cpu-resource-constraint.
+- We then set the default limit to 500m, defaultRequests to the same as well.
+- We will also specify a max cpu as one and a minimum as 100m.
+- So the max refers to the maximum limit that can be set on a container in a pod and minimum refers to the minimum request a container in a 
+  pod can make.
+- So these are of course some example values, not a recommendation or anything.
+- So you must set whatever is best for your applications.
+- So the same goes for memory.
+- Use memory instead of CPU and specify the defaults and max and main values in this form.
+- Note that these limits are enforced when a pod is created.
+- So if you create or change a limit range, it does not affect existing pods.
+- It'll only affect newer pods that are created after the limit range is created or updated.
 
 ### Resource Quota
 ![Resource_quota](https://github.com/007chiragshah/Kubernetes/assets/131476637/32bd7b50-7138-4b01-9a70-156941e9e140)
 
-- And finally, is there any way to restrict the total amount
-
-of resources that can be consumed by applications
-
-deployed in a Kubernetes cluster?
-
-For example, if we had to say that all the pods together
-
-shouldn't consume more than this much of CPU or memory,
-
-what we could do is create quotas at a namespace level.
-
-So a resource quota is a namespace level object
-
-that can be created to set hard limits
-
-for requests and limits.
-
-In this example,
-
-this resource quota limits the total requested CPU
-
-in the current namespace to four
-
-and memory to four gibibyte.
-
-And it defines a maximum limit of CPU consumed
-
-by all the pods together to be 10
-
-and memory to be 10 gibibyte as well, right?
-
-So that's another option that can be explored.
+- And finally, is there any way to restrict the total amount of resources that can be consumed by applications deployed in a Kubernetes 
+  cluster For example, if we had to say that all the pods together shouldn't consume more than this much of CPU or memory, what we could do is 
+  create quotas at a namespace level.
+- So a resource quota is a namespace level object that can be created to set hard limits for requests and limits.
+- In this example, this resource quota limits the total requested CPU in the current namespace to four and memory to four gibibyte.
+- And it defines a maximum limit of CPU consumed by all the pods together to be 10 and memory to be 10 gibibyte as well, right?
+- So that's another option that can be explored.
 
 ***
 ## Deamon Sets
@@ -2097,527 +1836,209 @@ So that's another option that can be explored.
 
 - In the previous lecture, we created a simple docker image that sleeps for a given number of seconds.
 - We named it Ubuntu sleeper and we ran it using the docker command: docker run ubuntu-sleeper.
-
-By default, it sleeps for five seconds
-
-but you can override it by passing a command line argument.
-
-We will now create a pod using this image.
-
-We start with a blank pod definition template,
-
-input the name of the pod, and specify the image name.
-
-When this pod is created,
-
-it creates a container from the specified image,
-
-and the container sleeps for five seconds before exiting.
-
-Now, if you need the container to sleep for 10 second,
-
-as in the second command,
-
-how do you specify the additional argument
-
-in the pod definition file?
-
-Anything that is appended to the docker run command
-
-will go into the args property of the pod definition file,
-
-in the form of an array like this.
-
-Let us try to relate that
-
-to the docker file we created earlier.
-
-The docker file has an entry point,
-
-as well as a cmd instruction specified.
-
-The entry point is the command that is run at startup,
-
-and the cmd is the default parameter passed to the command.
-
-With the args option in the pod definition file,
-
-we override the cmd instruction in the docker file.
-
-But what if you need to override the entry point,
-
-say from sleep to an imaginary sleep 2.0 command?
-
-In the Docker world, we would run the docker run command
-
-with the entry point option set to the new command.
-
-The corresponding entry in the pod definition file
-
-would be using a command field.
-
-The command field corresponds to entry point instruction
-
-in the docker file.
-
-So to summarize, there are two fields that correspond
-
-to two instructions in the docker file.
-
-The command field overrides the entry point instruction,
-
-and the args field overrides the command instruction
-
-in the docker file.
-
-Remember, it is not the command field
-
-that overrides the cmd instruction in the docker file.
-
-Well, that's it about commands and arguments in Kubernetes.
+- By default, it sleeps for five seconds but you can override it by passing a command line argument.
+- We will now create a pod using this image.
+- We start with a blank pod definition template, input the name of the pod, and specify the image name.
+- When this pod is created, it creates a container from the specified image, and the container sleeps for five seconds before exiting.
+- Now, if you need the container to sleep for 10 second, as in the second command, how do you specify the additional argument in the pod 
+  definition file?
+- Anything that is appended to the docker run command will go into the args property of the pod definition file, in the form of an array like 
+  this.
+- Let us try to relate that to the docker file we created earlier.
+- The docker file has an entry point, as well as a cmd instruction specified.
+- The entry point is the command that is run at startup, and the cmd is the default parameter passed to the command.
+- With the args option in the pod definition file, we override the cmd instruction in the docker file.
+- But what if you need to override the entry point, say from sleep to an imaginary sleep 2.0 command?
+- In the Docker world, we would run the docker run command with the entry point option set to the new command.
+- The corresponding entry in the pod definition file would be using a command field.
+- The command field corresponds to entry point instruction in the docker file.
+- So to summarize, there are two fields that correspond to two instructions in the docker file.
+- The command field overrides the entry point instruction, and the args field overrides the command instruction in the docker file.
+- Remember, it is not the command field that overrides the cmd instruction in the docker file.
+- Well, that's it about commands and arguments in Kubernetes.
 
 ***
 ##  Environment Variables in kubernetes
 ![Env_Var_in_kubet](https://github.com/007chiragshah/Kubernetes/assets/131476637/c577dd68-768b-4e04-9ec7-6ad5333d29f2)
 
 - In this lecture we will see how to set an environment variable in Kubernetes.
-
-Given a pod definition file, which uses the same image
-
-as the docker command we ran in the last lecture.
-
-To set an environment variable, use the ENV property.
-
-ENV is array, so every item under the ENV property starts
-
-with a dash indicating an item in the array.
-
-Each item has a name and a value property.
-
-The name is a name of the environment variable
-
-made available with the container,
-
-and the value is its value.
-
+- Given a pod definition file, which uses the same image as the docker command we ran in the last lecture.
+- To set an environment variable, use the ENV property.
+- ENV is array, so every item under the ENV property starts with a dash indicating an item in the array.
+- Each item has a name and a value property.
+- The name is a name of the environment variable made available with the container, and the value is its value.
 - What we just saw was a direct way of specifying the environment variables using your plain key value pair format.
-
 - However, there are other ways of setting the environment variables such as using config maps and secrets.
 
 ![Env_Value_types](https://github.com/007chiragshah/Kubernetes/assets/131476637/715950dc-9025-4b65-bed7-bdbcc873539c)
 
-The difference in this case is
-
-that instead of specifying value, we say value from
-
-and then a specification of config map or secret.
-
-We will discuss about config maps
-
-and secret keys in the upcoming lectures.
+- The difference in this case is that instead of specifying value, we say value from and then a specification of config map or secret.
+- We will discuss about config maps and secret keys in the upcoming lectures.
 
 ***
 ## Config Maps
 ![config_map](https://github.com/007chiragshah/Kubernetes/assets/131476637/0873d643-d6ce-4978-ae86-051618309a9b)
 
-- In this lecture, we will discuss how to work
-
-with configuration data in Kubernetes.
-
-In the previous lecture,
-
-we saw how to define environment variables
-
-In a pod definition file.
-
+- In this lecture, we will discuss how to work with configuration data in Kubernetes.
+- In the previous lecture, we saw how to define environment variables In a pod definition file.
 - When you have a lot of pod definition files, it will become difficult to manage the environment data stored within the query's files.
 
 ![pod_use_config_map](https://github.com/007chiragshah/Kubernetes/assets/131476637/7450fd5c-6b09-4199-8ec2-4f2da023cf56)
 
-- We can take this information out of the pod definition file
-
-and manage it centrally using configuration maps.
-
-Config maps are used to pass configuration data
-
-in the form of key value pairs in Kubernetes.
-
-When a pod is created, inject the config map into the pod
-
-so the key value pairs are available
-
-as environment variables
-
-for the application hosted inside the container
-
-in the pod.
+- We can take this information out of the pod definition file and manage it centrally using configuration maps.
+- Config maps are used to pass configuration data in the form of key value pairs in Kubernetes.
+- When a pod is created, inject the config map into the pod so the key value pairs are available as environment variables for the application 
+  hosted inside the container in the pod.
 
 ### Create Config Map
 ![config_map_method](https://github.com/007chiragshah/Kubernetes/assets/131476637/635b0edc-fdfa-47f1-bbbb-6f968cedeb50)
 
-Just like any other Kubernetes object, there are two ways
-
-of creating a config map.
-
-The imperative way without using a config map
-
-definition file, and the declarative way,
-
-by using a config map definition file.
-
-If you do not wish to create a config map definition file,
-
-you could simply use the Kube control, create config
-
-map command, and specify the required arguments.
+- Just like any other Kubernetes object, there are two ways of creating a config map.
+- The imperative way without using a config map definition file, and the declarative way, by using a config map definition file.
+- If you do not wish to create a config map definition file, you could simply use the Kube control, create config map command, and specify the 
+  required arguments.
 
 ### Imperative Way
 ![config_map_imperative](https://github.com/007chiragshah/Kubernetes/assets/131476637/fe35c292-500a-4d68-bdd7-9712a0d83315)
 
-- With this method,
-
-you can directly specify the key valued pairs
-
-in the command line.
-
-To create a config map of the given values,
-
-run the Kube control create config map command.
-
-The command is followed
-
-by the config name and the option from literal.
-
-The from literal option is used to specify the
-
-key value pairs in the command itself.
-
-In this example, we are creating a config map
-
-by the name app config
-
-with a key value pair of app color equals blue.
-
-If you wish to add additional key value pairs,
-
-simply specify the from literal options multiple times.
-
-However, this will get complicated when
-
-you have too many configuration items.
-
-Another way to input configuration data is through a file.
-
-Use the from file option to specify a path
-
-to the file that contains the required data.
-
-The data from this file is read and stored under the name
-
-of the file.
+- With this method, you can directly specify the key valued pairs in the command line.
+- To create a config map of the given values, run the Kube control create config map command.
+- The command is followed by the config name and the option from literal.
+- The from literal option is used to specify the key value pairs in the command itself.
+- In this example, we are creating a config map by the name app config with a key value pair of app color equals blue.
+- If you wish to add additional key value pairs, simply specify the from literal options multiple times.
+- However, this will get complicated when you have too many configuration items.
+- Another way to input configuration data is through a file.
+- Use the from file option to specify a path to the file that contains the required data.
+- The data from this file is read and stored under the name of the file.
 
 ### declarative Way
 
 ![declarative_config_map](https://github.com/007chiragshah/Kubernetes/assets/131476637/8d5d6abf-6e6f-459b-83c1-15c91361fc4f)
 
 - Let us now look at the declarative approach.
-
-For this, we create a definition file, just like how we did
-
-for the pod.
-
-The file has a apiVersion, kind metadata,
-
-and instead of spec, here we have data.
-
-The apiVersion is V1, the kind is config map.
-
-Under metadata, we specify a name for the config map.
-
-We will call it app config.
-
-Under data, and the configuration data,
-
-in a key value format.
-
-Run the Kube control, create command
-
-and specify the configuration file name.
-
-So, that creates the app config, config map with the values
-
-we specify.
-
-You can create as many config maps
-
-as you need in the same way for various different purposes.
+- For this, we create a definition file, just like how we did for the pod.
+- The file has a apiVersion, kind metadata, and instead of spec, here we have data.
+- The apiVersion is V1, the kind is config map.
+- Under metadata, we specify a name for the config map.
+- We will call it app config.
+- Under data, and the configuration data, in a key value format.
+- Run the Kube control, create command and specify the configuration file name.
+- So, that creates the app config, config map with the values
+- we specify. You can create as many config maps as you need in the same way for various different purposes.
 
 ### View Config Map
 ![view _config Map](https://github.com/007chiragshah/Kubernetes/assets/131476637/aa6c4910-8ca6-4fdc-9c76-148601dd95b9)
 
-- maps appropriately,
-
-as To view config maps, run the Kube control
-
-get config maps command.
-
-This lists the newly created config map named app config.
-
-The describe config maps command lists the
-
-configuration data as well under the data section.
+- maps appropriately, as To view config maps, run the Kube control get config maps command.
+- This lists the newly created config map named app config.
+- The describe config maps command lists the configuration data as well under the data section.
 
 ### config map in pods 
 ![config_Maps_in_Pod](https://github.com/007chiragshah/Kubernetes/assets/131476637/1b3a65fb-83fb-4716-9fe1-d384980cfca8)
 
-- Now that we have the config map created,
-
-let us proceed with step two, configuring it with a pod.
-
-Here I have a simple pod definition file
-
-that runs my simple web application.
-
-To inject an environment variable,
-
-add a new property to the container called ENV from.
-
-The ENV from property is a list.
-
-So, we can pass as many environment variables as required.
+- Now that we have the config map created, let us proceed with step two, configuring it with a pod.
+- Here I have a simple pod definition file that runs my simple web application.
+- To inject an environment variable, add a new property to the container called ENV from.
+- The ENV from property is a list.
+- So, we can pass as many environment variables as required.
 
 ![configINpods](https://github.com/007chiragshah/Kubernetes/assets/131476637/0194b39b-f620-4026-a100-6589ab7d4a82)
 
-- What we just saw was using config maps to
-
-inject environment variables.
-
-There are other ways to inject configuration data into pods.
-
-You can inject it as a single environment variable
-
-or, you can inject the whole data as files in a volume.
-
-Each item in the list corresponds to config map item.
-
-Specify the name of the config map we created earlier.
-
-This is how we inject a specific config map
-
-from the ones we created before.
-
-Creating the pod definition file now
-
-creates a web application with a blue background.
+- What we just saw was using config maps to inject environment variables.
+- There are other ways to inject configuration data into pods.
+- You can inject it as a single environment variable or, you can inject the whole data as files in a volume.
+- Each item in the list corresponds to config map item.
+- Specify the name of the config map we created earlier.
+- This is how we inject a specific config map from the ones we created before.
+- Creating the pod definition file now creates a web application with a blue background.
 
 ***
 ## Kubernetes Secrets
 ![mysql](https://github.com/007chiragshah/Kubernetes/assets/131476637/6cc5c9bc-cd2c-4cfa-a041-c73e1ef8cec4)
 
 - Here we have a simple Python web application, that connects to MYSQL database. On success, the application displays a successful message.
-
-If you look closely into the code
-
-you will see the host name, username
-
-and password part coded.
-
-This is of course not a good idea.
-
-As we learn in the previous lecture,
-
-one option would be to move these values
-
-into a ConfigMap.
-
+- If you look closely into the code you will see the host name, username and password part coded.
+- This is of course not a good idea.
+- As we learn in the previous lecture, one option would be to move these values into a ConfigMap.
 - The ConfigMap stores configuration data in plain text format.
 
 ![sq_with_config](https://github.com/007chiragshah/Kubernetes/assets/131476637/a192c53b-a404-4081-b378-d9887358cb4a)
 
-So while it would be okay to move the host name
-
-and username into a config map,
-
-it is definitely not the right place to store a password.
-
-This is where secrets come in.
-
-Secrets are used to store sensitive information
-
-like passwords or keys.
-
-They're similar to ConfigMaps
-
-except that they're stored in an encoded format.
-
+- So while it would be okay to move the host name and username into a config map, it is definitely not the right place to store a password.
+- This is where secrets come in.
+- Secrets are used to store sensitive information like passwords or keys.
+- They're similar to ConfigMaps except that they're stored in an encoded format.
 - As with ConfigMaps there are two steps involved in working with secrets.
 
 ![secrete_ways](https://github.com/007chiragshah/Kubernetes/assets/131476637/eab7a344-4979-4099-98df-3258907fccb9)
 
 - First, create the secret and second, inject it into pod.
-
-There are two ways of creating a secret, the imperative way,
-
-without using a secret definition file.
-
-And the declarative way,
-
-by using a secret definition file
+- There are two ways of creating a secret, the imperative way, without using a secret definition file.
+- And the declarative way, by using a secret definition file
 
 ### Imperative Way
 ![secret_imperative](https://github.com/007chiragshah/Kubernetes/assets/131476637/dad645d7-5d65-4bd6-8b37-b4aab1a5fc41)
 
-- with the imperative method, you can directly
-
-specify the key value pairs in the command line itself.
-
-To create a secret of the given values,
-
-run the kubectl, create secret, generic command.
-
-The command is followed
-
-by the secret name and the option from literal.
-
-The from literal option is used to specify the
-
-key value pairs in the command itself.
-
-In this example, we are creating a secret
-
-by the name app secret
-
-with a key value pair DB_host=MySQL.
-
-If you wish to add additional key value pairs
-
-simply specify the from literal options multiple times.
-
-However, this could get complicated when
-
-you have too many secrets to pass in.
-
-Another way to input the secret data is through a file.
-
-Use the front file option to specify a path
-
-to the file that contains the required data.
-
-The data from this file is read and stored under the name
-
-of the file.
+- with the imperative method, you can directly specify the key value pairs in the command line itself.
+- To create a secret of the given values, run the kubectl, create secret, generic command.
+- The command is followed by the secret name and the option from literal.
+- The from literal option is used to specify the key value pairs in the command itself.
+- In this example, we are creating a secret by the name app secret with a key value pair DB_host=MySQL.
+- If you wish to add additional key value pairs simply specify the from literal options multiple times.
+- However, this could get complicated when you have too many secrets to pass in.
+- Another way to input the secret data is through a file.
+- Use the front file option to specify a path to the file that contains the required data.
+- The data from this file is read and stored under the name of the file.
 
 ### Declarative Way
 ![secret_declarative](https://github.com/007chiragshah/Kubernetes/assets/131476637/19ad6889-dbb9-4b38-8e6c-75e604a0e8c3)
 
 - Let us now look at the declarative approach.
-
-For this, we create a definition file, just like how we did
-
-for the ConfigMap.
-
-The file has API version, kind, metadata and data.
-
-The API version is V1, kind is secret.
-
-Under metadata, specify the name of the secret.
-
-We will call it app secret, under data add the secret data
-
-in a key value format.
-
-However, one thing we discussed about secrets was
-
-that they're used to store sensitive data and are stored
-
-in an encoded format.
-
-Here we have specified the data in plain text
-
-which is not very safe.
-
+- For this, we create a definition file, just like how we did for the ConfigMap.
+- The file has API version, kind, metadata and data.
+- The API version is V1, kind is secret.
+- Under metadata, specify the name of the secret.
+- We will call it app secret, under data add the secret data in a key value format.
+- However, one thing we discussed about secrets was that they're used to store sensitive data and are stored in an encoded format.
+- Here we have specified the data in plain text which is not very safe.
 - So while creating a secret with a declarative approach, you must specify the secret values in an encoded format.
 
 ![declarative_encoded](https://github.com/007chiragshah/Kubernetes/assets/131476637/40d69fe1-389f-4689-a777-675f48a1a0a1)
 
 - So you must specify the data in an encoded form like this.
 
-### How to convert plain text to encoded ?
+### Encode Secret
 ![encode_secret](https://github.com/007chiragshah/Kubernetes/assets/131476637/4af369d6-978c-47a7-aad3-26142755b873)
 
 - But how do you convert the data from plain text to an encoded format?
-
-On a Linux host, run the command echo-n,
-
-followed by the text you're trying to convert
-
-which is my SQL in this case.
-
-And pipe that to the base 64 utility.
+- On a Linux host, run the command echo -n, followed by the text you're trying to convert which is my SQL in this case.
+- And pipe that to the base 64 utility.
 
 ### View Secret
 ![view_secret](https://github.com/007chiragshah/Kubernetes/assets/131476637/c2b9afa6-364f-4e55-aefe-a59cdf673619)
 
 - To view secrets, run the kubectl Get Secrets Command.
-
-This lists the newly created secret
-
-along with another secret previously created
-
-by Kubernetes for its internal purposes.
-
-To view more information on the newly created secret
-
-run the kubectl, describe secret command.
-
-This shows the attributes in the secret
-
-but hides the value themselves.
-
-To view the values as well.
-
-Run the kubectl, get secret command
-
-with the output displayed in a YAML format.
-
-Using the dash O option.
-
-You can now see the hand coded values as well.
+- This lists the newly created secret along with another secret previously created by Kubernetes for its internal purposes.
+- To view more information on the newly created secret run the kubectl, describe secret command.
+- This shows the attributes in the secret but hides the value themselves.
+- To view the values as well. 
+- Run the kubectl, get secret command with the output displayed in a YAML format.
+- Using the -O option. You can now see the hand coded values as well.
 
 ### Decode Secret
 ![decode_secret](https://github.com/007chiragshah/Kubernetes/assets/131476637/c9f07e44-f46c-467d-97d7-a0417ccc7bfe)
 
-- Use the same base 64 command used earlier to encode it
-
-but this time add a decode option to it.
-
-Now, how do you decode encoded values?
+- Use the same base 64 command used earlier to encode it but this time add a decode option to it.
 
 ### Secret in Pod
 ![secret_in_pod](https://github.com/007chiragshah/Kubernetes/assets/131476637/f166e151-c2b1-44c7-bd8c-47166e32b24a)
 
-- Here I have a simple pod definition file
-
-that runs my application.
-
-To inject an environment variable
-
-add a new property to the container called ENV from.
-
-The ENV from property is a list
-
-so we can pass as many environment variables as required.
-
-Each item in the list corresponds to a secret item
-
-specify the name of the secret we created earlier.
-
-Creating the pod definition file now makes the data
-
-in the secret available
-
-as environment variables for the application.
-
+- Here I have a simple pod definition file that runs my application. 
+- To inject an environment variable add a new property to the container called ENV from.
+- The ENV from property is a list so we can pass as many environment variables as required.
+- Each item in the list corresponds to a secret item specify the name of the secret we created earlier.
+- Creating the pod definition file now makes the data in the secret available as environment variables for the application.
 - What we just saw was injecting secrets as environment variables into the pods.
 - There are other ways to inject secrets into pods.
 
@@ -2629,8 +2050,8 @@ as environment variables for the application.
 ![secret_as_vol](https://github.com/007chiragshah/Kubernetes/assets/131476637/641ddf61-7c51-4dd2-810b-a651c58117a3)
 
 - Each attribute in the secret is created as a file with the value of the secret as its content.
-- In this case, since we have three attributes in our secret three files are created, and if we look at the contents of the DB password file, we see the 
-  password in it.
+- In this case, since we have three attributes in our secret three files are created, and if we look at the contents of the DB password file,  
+  we see the  password in it.
 
 
 ### Note

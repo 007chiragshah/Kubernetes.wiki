@@ -2059,4 +2059,285 @@
 
 
 ***
-## 
+## Encrypting Secret data at rest
+- Now as we have studied earlier we know that the secret are actually encoded not encrypted so anyone can decode it.
+
+![yaml_seret](https://github.com/007chiragshah/Kubernetes/assets/131476637/8b53446e-5c09-4ebb-99ea-62be47067220)
+
+- For example we have create one secret with command 'kubectl create secret generic my-secret --from-literal=key1=mysecret" and when we debug  
+  the file with command "kubectl get secret my-secret -o yaml" we can see that the value mysecret encoded as "bXlzZWNyZXQ=".
+- So when we can simply decode it as "echo "bXlzZWNyZXQ=" | base64 --decode"
+- So this is not we are looking here, our main focus is how this data stored in tha etcd server?
+- when you go to the bottom of the page - https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/:
+
+![etcdctl](https://github.com/007chiragshah/Kubernetes/assets/131476637/010f5d03-c93a-4fb1-bbfd-0ec6f77a29ef)
+
+- you can see there is this command it uses the etcd called API version three. it runs the etcd catalog command passing the CS certificates 
+  for authentication and we're gonna get this particular secret.
+- So the way that it's stored in etcd it's stored in registry and secrets and default.
+- So let me first see if we have the etcdctl command line.
+- So we don't have that. So the first step is to get that installed.
+- So I'm just gonna do a get installed, I think it's etcd client so we can install it as 'sudo apt-get install etcd-client'.
+- So if you do not have the etcd on-
+- so remember that the etcd server is running in a pod.
+- So you can either search into the exec, into the pod and then runs etcdctl command from within that. Or if you wanna run it locally
+  from your control plane node you could use the etcdctl client.
+- Now, if the client command line utility is not available you have different options to install it on different systems.
+- Once it done verify it by running 'etcdctl --version'.
+- now check that the key for secret is available or not on path - /etc/kubernetes/pki/etcd/
+- if done the run the below command with the secret you have created which is my-secret in our case
+  - ETCDCTL_API=3 etcdctl --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd     
+    /server.key get /registry/secrets/default/my_secret | hexdump -C
+- Once you run the command you can see the secret as below:
+  
+![etcd_secret](https://github.com/007chiragshah/Kubernetes/assets/131476637/e1a31a3b-d40b-4a37-9395-b168222ea37a)
+
+- So this is the data that's stored in etcd and if you look closely, you'll see that the secret that I have, the password or whatever it is
+  that I've stored, is actually visible like this So the data is stored in etcd in an unencrypted format.
+- So anyone with access to etcd will be able to just go through and get all the secrets and other confidential information stored as a secret 
+  object. So that's the problem here.
+- So this is the problem that we are trying to solve by enabling encryption at rest in etcd.
+- Now, if you go through this document first thing that I would say is first we need to determine if encryption address is already enabled or 
+  not.
+- So this is done with a property called encryption provider config.
+- So if I go to my cube API server, so let's say my cube API server is running as a process here and let me just grab for cube API server
+  and I get to see the cube API server process running with all the options with command 'ps -aux | grep kube-api'.
+
+![kubeapi_porc](https://github.com/007chiragshah/Kubernetes/assets/131476637/6bee01f5-ec41-4fc9-8405-c13a518cc5a7)
+
+- Let's first see if it has the encryption provider config options with command 'ps -aux | grep kube-api | grep "encryption-provider-config'.   
+  So that's the first thing that we'll do.
+- This is to check if encryption at rest is already enabled.
+- And if it is enable then you will get the result but if not then we will not get the result and in our case it is not enabled as you can see  
+  in the image we have not get the result.
+- So that means this option is not configured.
+- We can also kind of verify this because this is a kubeadm setup.
+- It uses our Kubernetes manifest. Yeah, it is a Kubernetes manifest.
+- you can go to the path '/etc/kubernetes/manifest' And here you have the kubeapi server.
+- So if configuration, so if you look at this particular file, let's do a 'cat kube-apiserver.yaml', we'll be able to see all the options 
+  provided.
+
+![kube-apiserver_options](https://github.com/007chiragshah/Kubernetes/assets/131476637/35a93101-136b-4214-9071-53b2020eb87f)
+
+- And here you don't see the encryption option that we have talked about here.
+- So this means that encryption at rest is not enabled.
+- So that's the first step, and we've already verified that by creating the secrets object, okay?
+- So the next step is to create a configuration file and then pass it in as this particular option. So that's it.
+- So that's basically the steps required to enable encryption, right?
+- You create a configuration file and you pass it in as an option.
+- So let's look at the configuration file. You can see it in the document link which is given above.
+- So you have the API version, you have this encryption configuration, and then you have resources.
+- Now you can pick and choose which resources you want to encrypt, right?
+- So you have pods and deployments and secrets and services.
+- You want to store all of them as encrypted
+- you might not because not everything is confidential, right?
+- So you need not necessarily encrypt and save all the data about pods and deployments.
+- Here our concern is just secrets. So under resources, you specify the targets.
+- So this is secrets that means only the secret objects are going to be encrypted.
+- Now you can encrypt something using a set of providers, right?
+- So the default one is called identity.
+- Now the identity provider just means that there's no encryption at all.
+- So you can see the list of providers here, and it says the identity provider says there's no encryption
+- Resources are written as is without any encryption.
+- So, and then you have other providers which are aesgcm, aescbc, secretbox and those are listed here.
+- So all of these are encryption algorithms, different encryption algorithms.
+- And you can see the details about how they encrypt on the document.
+- So you can choose whichever one you want and provide a key.
+- as you can see in image You can provide multiple keys and secrets. And this secret is what will be used for the encryption by the encryption  
+  algorithm, right?
+
+![resources_provides](https://github.com/007chiragshah/Kubernetes/assets/131476637/65dcda2f-512e-4c66-af96-79069d957e0e)
+
+- Now one thing to note here is the order.
+- So this, as you can see provides us a list.
+- So identity is the first in the list, second item in the list is aesgcm, third item is aescbc and fourth item is secretbox in the list.
+- So this order matters because when the encryption happens it first uses first provider to encrypt and then it could use any of these to 
+  decrypt, right?
+- So always encryption happens like this. So if identity provider, which has no encryption is the first one then there's no encryption enabled 
+  at all.
+- So that's how it works.
+- So if this is the first one that means this is what is going to be used for encryption.
+- And since it's identity it's not going to encrypt anything at all.
+- So if you really want to encrypt the data in etcd then other then identity should be at the top, okay?
+- So whatever is the first one is what's going to be used for encryption.
+- So let's just do this real quick.
+- So we're gonna create a very simpler version of this file, which is you can see in below image, and this, as you can see, we have specified
+  that all the secrets are gonna be encrypted.
+
+![simpler_secret](https://github.com/007chiragshah/Kubernetes/assets/131476637/41d3fed3-138d-49f1-a470-3d14ead661e4)
+
+- And we're gonna use the aescbc encryption provider and as you can see, identities at the bottom.
+- So the first one is aescbc and this is what is going to be used for encryption.
+- Now this requires a secret object.
+- So we could generate a 32 by random key using command 'head -c 32 /dev/urandom | base64'.
+- Place that value in the secret field of the EncryptionConfiguration struct.
+- Once it done then we need to edit kube-apiserver manifest file and update the code as below.
+
+![volume_mount](https://github.com/007chiragshah/Kubernetes/assets/131476637/ae1cd9e9-aeff-414f-9375-8263756d168e)
+
+- Okay so as we have first check that our encryption at rest is not enable so we need to add that option also under command and at the end we 
+  need to provide the name of yaml file which we have created or we can create the file with same name 'enc.yaml'.
+- Now as you can see the volume path which will be mounted with voume Mounts so first create the directory 'enc' on same path and put the  
+  encryption_object.yaml file over there.
+- once it done after few time check the apiserver again with the same command 'ps -aux | grep kube-api | grep "encryption-provider-config' and  
+  this time file will be there.
+- now create the secret again with command - "kubectl create secret generic my-secret-2 --from-literal=key2=TopSecret" and then check again 
+  with the command - ETCDCTL_API=3 etcdctl --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc 
+                     /kubernetes/pki/etcd/server.key get /registry/secrets/default/my_secret | hexdump -C
+- Then you can see that now we are not able to see the secrets anymore like we are able to see before.
+
+![etcd_secret_2](https://github.com/007chiragshah/Kubernetes/assets/131476637/2d25a93d-e519-4a06-96a4-6de3b0411f27)
+
+- So the value was top secret and I no longer see that here.
+- That means encryption is enabled, okay? And if I do the same for the old one,
+- I still see the super secret.
+- Now this is because after encryption is enabled only things that you create newly will be encrypted.
+- Everything that existed previously won't be re-encrypted. But if you update an existing configuration  with the below command then that will 
+  be re-encrypted.
+- kubectl get secrets --all-namespaces -o json | kubectl replace -f -
+
+***
+## Scale Application
+- We have already discussed about scaling applications in the Deployments and Rolling updates and Rollback sections.
+
+***
+## Multi-Container PODs
+- The idea of decoupling a large monolithic application into sub components known as microservices enables us to develop and deploy a set of 
+  independent, small, and reusable code.
+- This architecture can then help us scale up, down, as well as modify each service as required, as opposed to modifying the entire
+  application.
+- However, at times, you may need two services to work together, such as a web server and a logging service.
+- You need one agent instance per web server instance paired together.
+- You don't want to merge and load the code of the tool services, as each of them target different functionalities and you would still like 
+  them to be developed and deployed separately.
+- You only need the two functionality to work together.
+- You need one agent per web server instance paired together that can scale up and down together and that is why you have multi container pods
+  that share the same life cycle, which means they are created together and destroyed together.
+
+![Multi_container_pod](https://github.com/007chiragshah/Kubernetes/assets/131476637/e330a5f3-79d9-4f6e-a682-2d11913bd661)
+
+- They share the same network space, which means they can refer to each other as local host, and they have access to the same storage volumes.
+- This way you do not have to establish volume sharing or services between the pods to enable communication between them.
+
+### Create Multi-container Pod
+![create_Multi_container](https://github.com/007chiragshah/Kubernetes/assets/131476637/e5b860fe-7048-485c-ba81-3599f6970cce)
+
+- To create a multi-container pod, add the new container information to the pod definition file.
+- Remember the container section under the spec section in a pod definition file is an array, and the reason it is an array, is to allow 
+  multiple containers in a single pod.
+- In this case, we add a new container named log agent to our existing pod.
+- There are 3 common patterns, when it comes to designing multi-container PODs. The first and what we just saw with the logging service  
+  example is known as a side car pattern. The others are the adapter and the ambassador pattern.
+
+***
+## Init Containers
+- In a multi-container pod, each container is expected to run a process that stays alive as long as the POD's lifecycle. 
+- For example in the   multi-container pod that we talked about earlier that has a web application and logging agent, both the containers are 
+  expected to stay alive at all times. 
+- The process running in the log agent container is expected to stay alive as long as the web application is running.
+- If any of them fails, the POD restarts.
+- But at times you may want to run a process that runs to completion in a container. 
+- For example a process that pulls a code or binary from a repository that will be used by the main web application. 
+- That is a task that will be run only  one time when the pod is first created. Or a process that waits  for an external service or database 
+  to be up before the actual application starts. That's where initContainers comes in.
+- An initContainer is configured in a pod like all other containers, except that it is specified inside a initContainers section,  like this:
+
+![init_container](https://github.com/007chiragshah/Kubernetes/assets/131476637/d2c5d85b-8045-4d64-9430-f6858d7e0d07)
+
+- When a POD is first created the initContainer is run, and the process in the initContainer must run to a completion before the real 
+  container hosting the application starts. 
+- You can configure multiple such initContainers as well, like how we did for multi-containers pod. 
+
+![multiple_init](https://github.com/007chiragshah/Kubernetes/assets/131476637/59f52705-40c0-46b9-a045-9f54f932fada)
+
+- In that case each init container is run one at a time in sequential order.
+- If any of the initContainers fail to complete, Kubernetes restarts the Pod repeatedly until the Init Container succeeds.
+
+***
+# cluster Maintenance
+## OS Upgrades
+![pod_node_dwon](https://github.com/007chiragshah/Kubernetes/assets/131476637/cee35a61-144b-43f5-8dcb-d949151e4d56)
+
+- In this lecture, we will discuss about scenarios where you might have to take down nodes as part of your cluster, say for maintenance  
+  purposes, like upgrading a based software or applying patches, like security patches, et cetera, on your cluster.
+- In this lecture, we will see the options available to handle such cases. 
+- So you have a cluster with a few nodes and pods serving applications.
+- What happens when one of these nodes go down? Of course, the pods on them are not accessible.
+- Now depending upon how you deployed those pods, your users may be impacted.
+- For example, since you have multiple replicas of the blue pod, the users accessing the blue application are not impacted as they are being 
+  served through the other blue pod that's online.
+- However, users accessing the green pod are impacted as that was the only pod running the green application.
+- Now, what does Kubernetes do in this case? If the node came back online immediately, then the kubelet process starts and the pods come back 
+  online.
+- However, if the node was down for more than five minutes, then the pods are terminated from that node. Well, Kubernetes considers them as  
+  dead.
+- If the pods were part of your replica set, then they are recreated on other nodes.
+- The time it waits for a pod to come back online is known as the pod-eviction-timeout and is set on the controller manager with a default 
+  value of five minutes.
+- So whenever a node goes offline, the master node waits for up to five minutes before considering the node dead.
+
+![pod_node_come](https://github.com/007chiragshah/Kubernetes/assets/131476637/c497b543-f1b9-4bf8-b5fe-c3ea3c2ff382)
+
+- When the node comes back online after the pod-eviction-timeout, it comes up blank without any pod scheduled on it.
+- Since the blue pod was part of a replica set, it had a new pod created on another node. However, since the green pod was not part
+  of a replica set, it's just gone.
+- Thus, if you have maintenance tasks to be performed on a node, if you know that the workloads running on the node have other replicas, and 
+  if it's okay that they go down for a short period of time, and if you're sure the node will come back online within five minutes, you can 
+  make a quick upgrade and reboot.
+- However, you do not for sure know if a node is going to be back online in five minutes.
+- Well, you cannot for sure say it is going to be back at all, so there is a safer way to do it.
+
+![drain_node](https://github.com/007chiragshah/Kubernetes/assets/131476637/5e62a03c-e31e-48bd-b57b-0dc490aef364)
+
+- You can purposefully drain the node of all the workloads so that the workloads are moved to other nodes in the cluster.
+- Well, technically, they're not moved.
+- When you drain a node, the pods are gracefully terminated from the node that they're on and recreated on another.
+- The node is also cordoned or marked as unschedulable, meaning no pods can be scheduled on this node until you specifically remove the 
+  restriction.
+- Now that the pods are safe on the other nodes, you can reboot the first node. When it comes back online, it is still unschedulable.
+- You then need to uncordon it so that the pods can be scheduled on it again.
+- Now, remember, the pods that were moved to the other nodes don't automatically fall back.
+- If any of those pods were deleted or if new pods were created in the cluster, then they would be created on this node.
+- Apart from drain and uncordon, there is also another command called cordon 'kubectl cordon node-2'.
+- Cordon simply marks a node unschedulable. Unlike drain, it does not terminate or move the pods on an existing node.
+- It simply makes sure that new pods are not scheduled on that node.
+
+***
+## Kubernetes releases
+- In this lecture, we will discuss about the various Kubernetes releases and versions.
+- So, what do we know about API versions in Kubernetes so far?
+- We know that when we install a Kubernetes cluster,
+- we install a specific version of Kubernetes.
+- We can see that when we run the kubectl get nodes command.
+- In this case, it's version 1.11.3.
+- In this lecture, we will see how Kubernetes project manages the software releases.
+
+![kubernete_version](https://github.com/007chiragshah/Kubernetes/assets/131476637/1f973f45-ea97-47ed-beac-fd451dde74e4)
+
+- Let's take a closer look at that version number.
+- The Kubernetes release versions consists of three parts.
+- The first is the major version, followed by the minor version, and then the patch version.
+- While minor versions are released every few months with new features and functionalities, patches are release more often with critical bug 
+  fixes.
+- Just like many other popular applications out there, Kubernetes follows a standard software release versioning procedure.
+- Every few months, it comes out with new features and functionalities through a minor release.
+- The first major version, 1.0, was released in July of 2015.
+- As of this recording, the latest stable version is 1.13.0.
+- Whatever we have seen here are stable releases of Kubernetes.
+- Apart from these, you will also see alpha and beta releases.
+- All the bug fixes and improvements first go into an alpha release, tagged alpha.
+- In this release, the features are disabled by default, and may be buggy.
+- Then from there, they make their way to beta release, where the code is well tested, the new features are enabled by default.
+- And finally, they make their way to the main stable release.
+- You can find all the releases in the releases page of the Kubernetes GitHub repository.
+- Download the Kubernetes.tar.gz file and extract it to find executables for all the Kubernetes components.
+
+![package](https://github.com/007chiragshah/Kubernetes/assets/131476637/1e231577-7ae1-4225-973e-51a2ab2663c3)
+
+- The downloaded package, when extracted, has all the control plane components in it, all of them of the same version.
+- Remember that there are other components within the control plane that do not have the same version numbers.
+- The etcd cluster and CoreDNS servers have their own versions, as they are separate projects. 
+- The release nodes of each release provides information about the supported versions of externally dependent applications, like etcd and 
+  CoreDNS.
+- Check out the links for some references.
+- That was a quick overview of the release versions.

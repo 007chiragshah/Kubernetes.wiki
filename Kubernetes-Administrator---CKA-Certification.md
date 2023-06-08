@@ -2272,6 +2272,7 @@ you could simply use the Kube control, create config
 map command, and specify the required arguments.
 
 ### Imperative Way
+![config_map_imperative](https://github.com/007chiragshah/Kubernetes/assets/131476637/fe35c292-500a-4d68-bdd7-9712a0d83315)
 
 - With this method,
 

@@ -2950,3 +2950,263 @@
 - For example, server.key or server-key.pem.
 - So Just remember private keys have the word key in them usually, either as an extension or in the name of the certificate And one that   
   doesn't have the word key in them is usually a public key or certificate.
+
+***
+## TLS in Kubernetes
+![TLS_recap](https://github.com/007chiragshah/Kubernetes/assets/131476637/e868f99b-fae9-4b88-86c0-323d80dec52a)
+
+- In this lecture we look at securing your Kubernetes cluster with TLS certificates.
+- In the previous lecture we saw what public and private keys are.
+- How a server uses public and private keys to secure connectivity.
+- We will call them serving certificates.
+- We saw what a Certificate Authority is.
+- We learned that the CA has its own set of public and private keepers that it uses to sign server certificates.
+- We will call them root certificates.
+- We also saw how a server can request a client to verify themselves using client certificates.
+- So, three types of certificates, server certificates configured on the servers, root certificate configured on the CA servers, and then client 
+  certificates configured on the clients.
+- A quick note on naming convention before we go forward.
+- You're going to see a lot of certificate files in this lecture, and it could be very confusing.
+- So use this technique to know which one is which.
+- Usually certificates with public keys are named CRT or PEM extension, so that's server CRT or server.PEM for server certificates or client.CRT or 
+  client.PEM for client certificates And private keys are usually with extension.key or with a '-key' in the file names.
+- For example, server.key or server-key.PEM.
+- So just remember, private keys have the word key in them usually, either as an extension or in the name of the certificate.
+- And one that doesn't have the word key in them is usually a public key or certificate.
+
+### Kubernetes TLS
+![TLS in Kubernetes](https://github.com/007chiragshah/Kubernetes/assets/131476637/fb3c5ed4-5dc8-44b0-b9a0-85b161cf735b)
+
+- We will now see how these concepts relate to a Kubernetes cluster.
+- The Kubernetes cluster consists of a set of master and worker nodes.
+- Of course, all communication between these nodes need to be secure and must be encrypted.
+- All interactions between all services and their clients need to be secure.
+- For example, an administrator interacting with the Kubernetes cluster through the kubectl utility or while accessing the Kubernetes API directly
+  must establish secure TLS connection.
+- Communication between all the components within the Kubernetes cluster also need to be secured.
+- So the two primary requirements are to have all the various services within the cluster to use server certificates and all clients to use client 
+  certificates to verify they are who they say they are.
+
+### Different components in kubernetes
+![kubernetes_crts](https://github.com/007chiragshah/Kubernetes/assets/131476637/e3095080-3b0f-4857-a51d-9af62e23c561)
+
+- Let's look at the different components within the Kubernetes cluster and identify the various servers and clients and who talks to who.
+- Let's start with a kube-apiserver.
+- As we know already, the API server exposes an HTTPS service that other components, as well as external users, use to manage the Kubernetes cluster.
+- So it is a server and it requires certificates to secure all communication with its clients.
+- So we generate a certificate and key pair.
+- We call it APIserver.cert and APIserver.key.
+- We will try to stick to this naming convention going forward.
+- Anything with a .CRT extension is the certificate and .key extension is the private key.
+- Also remember, these certificate names could be different in different Kubernetes setups depending on who and how the cluster was set up.
+- So these names may be different in yours.
+- In this lecture, we will try to use names that help us easily identify the certificate files.
+- Another server in the cluster is the etcd server.
+- The etcd server stores all information about the cluster.
+- So it requires a pair of certificate and key for itself.
+- We will call it etcdserver.crt and etcdserver.key.
+- The other server component in the cluster is on the worker nodes.
+- They are the kubelet services. They also expose an HTTPS API endpoint that the kube-apiserver talks to to interact with the worker nodes.
+- Again, that requires a certificate and key pair.
+- We call it kubelet.cert and kubelet.key. Those are really the server components in the Kubernetes cluster.
+- Let's now look at the client components.
+- Who are the clients who access these services? The clients who access the kube-apiserver are us, the administrators through kubectl Arrest API.
+- The admin user requires a certificate and key pair to authenticate to the kube-API server.
+- We will call it admin.crt, and admin.key. The scheduler talks to the kube-apiserver to look for pods that require scheduling and then get the API 
+  server to schedule the pods on the right worker nodes.
+- The scheduler is a client that accesses the kube-apiserver.
+- As far as the kube-apiserver is concerned, the scheduler is just another client, like the admin user.
+- So the scheduler needs to validate its identity using a client TLS certificate.
+- So it needs its own pair of certificate and keys.
+- We will call it scheduler.cert and scheduler.key. The Kube Controller Manager is another client that accesses the kube-apiserver, so it also requires
+  a certificate for authentication to the kube-apiserver.
+- So we create a certificate pair for it. The last client component is the kube-proxy.
+- The kube-proxy requires a client certificate to authenticate to the kube-apiserver, and so it requires its own pair of certificate and keys.
+- We will call them kubeproxy.crt, and kubeproxy.key.
+- The servers communicate amongst them as well.
+- For example, the kube-apiserver communicates with the etcd server.
+- In fact, of all the components, the kube-apiserver is the only server that talks to the etcd server.
+- So as far as the etcd server is concerned, the kube-apiserver is a client, so it needs to authenticate.
+- The kube-apiserver can use the same keys that it used earlier for serving its own API service. The APIserver.crt, and the APIserver.key files. Or, you 
+  can generate a new pair of certificates specifically for the kube-apiserver to authenticate to the etcd server.
+- The kube-apiserver also talks to the kubelet server on each of the individual nodes.
+- That's how it monitors the worker nodes for this.
+- Again, it can use the original certificates, or generate new ones specifically for this purpose.
+
+![group_cert](https://github.com/007chiragshah/Kubernetes/assets/131476637/cef205ec-7481-4579-8199-09bedef6ae4b)
+
+- So that's too many certificates.
+- Let's try and group them.
+- There are a set of client certificates, mostly used by clients to connect to the kube-apiserver and there are a set of server site certificates used by 
+  the kube-apiserver, etcd server, and kublet to authenticate their clients.
+- We will now see how to generate these certificates.
+- As we know already, we need a certificate authority to sign all of these certificates. 
+- Kubernetes requires you to have at least one certificate authority for your cluster.
+- In fact, you can have more than one.
+- One for all the components in the cluster and another one specifically for etcd.
+
+![etcd_crt](https://github.com/007chiragshah/Kubernetes/assets/131476637/e98f63c6-5d9a-4b76-94fa-b756613224a9)
+
+- In that case, the etcd servers certificates and the etcd servers client certificates, which in this case is the API server client certificate, will be 
+  all signed by the etcd server CA.
+- For now, we will stick to just one CA for our cluster.
+- The CA, as we know, has its own pair of certificate and key.
+- We will call it CA.crt and CA.key.
+- That should sum up all the certificates used in the cluster.
+
+***
+## Generate Certificate in kubernetes
+### CA Certificates
+![ca_certificates](https://github.com/007chiragshah/Kubernetes/assets/131476637/fae4e02e-ed19-4222-9f9a-d432b7850483)
+
+- we'll look at how to generate the certificates for the cluster.
+- To generate certificates, there are different tools available such as Easy-RSA, OpenSSL, or CFSSL, et cetera, or many others.
+- In this lecture we will use OpenSSL tool to generate the certificates.
+- This is where we left off. We will start with the CA certificates.
+- First we create a private key using the OpenSSL command: 'openssl genrsa -out ca.key 2048'
+- Then we use the OpenSSL Request command along with the key we just created to generate a certificate signing request.
+- The certificate signing request is like a certificate with all of your details, but with no signature.
+- In the certificate signing request we specify the name of the component the certificate is for in the Common Name, or CN field.
+- In this case, since we are creating a certificate for the Kubernetes CA, we name it Kubernetes-CA.
+- Finally, we sign the certificate using the OpenSSL X509 command, and by specifying the certificate signing request we generated in the previous 
+- Since this is for the CA itself it is self-signed by the CA using its own private key that it generated in the first step.
+- Going forward for all other certificates we will use the CA key pair to sign them.
+- The CA now has its private key and route certificate file. Great.
+
+### Client Certificate
+
+![admin_user](https://github.com/007chiragshah/Kubernetes/assets/131476637/66282da7-1c94-4ceb-8c93-5a16955fd8c1)
+
+- Let's now look at generating the client certificates.
+- We start with the admin user.
+- We follow the same process where we create a private key for the admin user using the OpenSSL command.
+- We then generate a CSR and that is where we specify the name of the admin user, which is Kube Admin.
+- A quick note about the name, it doesn't really have to be Kube Admin.
+- It could be anything, but remember, this is the name that Kube Control client authenticates with and when you run the Kube Control command.
+- So in the audit logs and elsewhere, this is the name that you will see.
+- So provide a relevant name in this field.
+- Finally, generate a signed certificate using the OpenSSL X five zero nine command.
+- But this time you specify the CA certificate and the CA key.
+- You're signing your certificate with the CA key pair.
+- That makes this a valid certificate within your cluster.
+- The signed certificate is then output to admin dot crt file.
+- That is the certificate that the admin user will use to authenticate to Kubernetes cluster.
+- If you look at it, this whole process of generating a key and a certificate pair is similar to creating a user account for a new user.
+- The certificate is the validated User ID and the key is like the password.
+- It's just that it's much more secure than a simple username and password. So this is for the admin user.
+- How do you differentiate this user from any other users?
+- The user account needs to be identified as an admin user and not just another basic user.
+- You do that by adding the group details for the user in the certificate.
+- In this case, a group named System Masters exists on Kubernetes with administrative privileges.
+- We will discuss about groups later, but for now it's important to note that you must mention this information in your certificate signing request.
+- You can do this by adding group details with the OU parameter while generating a certificate signing request.
+- Once it's signed, we now have our certificate for the admin user with admin privileges.
+- We follow the same process to generate client certificates for all other components that access the Kube API server.
+- The kube-scheduler.
+- Now, the kube-scheduler is a system component, part of the Kubernetes control pane, so its name must be prefixed with the keyword system.
+- The same with kube-controller-manager.
+- It is again a system component so its name must be prefixed with the keyword system And finally, kube-proxy.
+- We will follow the same procedure to create the remaining three client certificates for API servers and kubelets when we create the server certificates 
+  for them.
+- So we will set them aside for now.
+- Now, what do you do with these certificates?
+
+![whatdowithcert](https://github.com/007chiragshah/Kubernetes/assets/131476637/72e3b638-98b9-4dd6-be6c-eccff389835a)
+
+- Take the admin certificate, for instance, to manage the cluster.
+- You can use this certificate instead of a username and password in a REST API call you make to the Kube API server.
+- You specify the key, the certificate, and the CA certificate as options.
+- That's one simple way.
+- The other way is to move all of these parameters into a configuration file called kubeconfig.
+- Within that, specify the API server endpoint details, the certificates to use, et cetera.
+- That is what most of the Kubernetes clients use.
+- We will look at kubeconfig in depth in one of the upcoming lectures.
+- Okay, so we are now left with the server site certificates but before we proceed, one more thing.
+- Remember in the prerequisite lecture we mentioned that for clients to validate the certificates sent by the server and vice versa, they all need a copy 
+  of the certificate authorities public certificate.
+- The one that we said is already installed within the user's browsers in case of a web application.
+
+![ca_crt_for_all](https://github.com/007chiragshah/Kubernetes/assets/131476637/df91dcc5-7087-4133-a9d5-6235868116c7)
+
+- Similarly in Kubernetes for these various components to verify each other, they all need a copy of the CA's root certificate.
+- So whenever you configure a server or a client with certificates, you will need to specify the CA root certificate as well.
+
+### Server Side Certificate
+![ETCD_Server](https://github.com/007chiragshah/Kubernetes/assets/131476637/ac708abc-fc75-4389-beaa-f83f3f25ecd1)
+
+- Let's look at the server-side certificates now.
+- Let's start with the ETCD server. We follow the same procedure as before to generate a certificate for ETCD.
+- We will name it ETCD dash server. 
+- ETCD server can be deployed as a cluster across multiple servers as in a high availability environment.
+- In that case, to secure communication between the different members in the cluster, we must generate additional peer certificates.
+- Once the certificates are generated specify them while starting the ETCD server.
+- There are key and cert file options where you specify the ETCD server keys.
+
+![ETCD_apply](https://github.com/007chiragshah/Kubernetes/assets/131476637/6fa97502-07f9-48f9-9988-9033e72999ae)
+
+- There are other options available for specifying the peer certificates and finally, as we discussed earlier, it requires the CA root certificate to 
+  verify that the clients connecting to the ETCD server are valid.
+
+### Kube-API servr
+![kubeapi server](https://github.com/007chiragshah/Kubernetes/assets/131476637/baab528b-d1ea-4345-995d-b88c0f507673)
+
+- Let's talk about the Kube API server now.
+- We generate a certificate for the API server like before.
+- But wait, the API server is the most popular of all components within the cluster.
+- Everyone talks to the Kube API server.
+- Every operation goes through the Kube API server. Anything moves within the cluster, the API server knows about it.
+- You need information, you talk to the API server and so it goes by many names and aliases within the cluster.
+- It's real name is Kube API server but some call it Kubernetes because for a lot of people who don't really know what goes under the hoods of 
+  Kubernetes, the Kube API server is Kubernetes.
+- Others like to call it Kubernetes.default.
+- Well, some refer to it as Kubernetes.default.svc and some like to call it by its full name Kubernetes.default.svc.cluster.local.
+- Finally, it is also referred to in some places simply by its IP address.
+- The IP address of the host running the Kube API server or the pod running it.
+- So all of these names must be present in the certificate generated for the Kube API server.
+- Only then those referring to the Kube API server by these names will be able to establish a valid connection.
+
+![kube_api_pass_config](https://github.com/007chiragshah/Kubernetes/assets/131476637/f22ccc38-3838-4aec-97f4-5f4f55083c4e)
+
+- So we use the same set of commands as earlier to generate a key.
+- In the certificate signing request you specify the name Kube API server.
+- But how do you specify all the alternate names?
+- For that, you must create an OpenSSL config file.
+- Create an OpenSSL dot CNF file and specify the alternate names in the Alt Name section of the file.
+- Include all the DNS names the API server goes by as well as the IP address. 
+- Pass this config file as an option while generating the certificate signing request.
+- Finally, sign the certificate using the CA certificate end key.
+- You then have the Kube API server certificate. It is time to look at where we are going to specify these keys.
+- Remember to consider the API client certificates that are used by the API server while communicating as a client to the ETCD and kubelet servers.
+- The location of these certificates are passed in to the Kube API servers executable or service configuration file.
+- First, the CA file needs to be passed in, to remember every component needs the CA certificate to verify its clients.
+- Then we provide the API server certificates under the TLS cert options.
+- We then specify the client certificates used by Kube API server to connect to the ETCD server again with the CA file.
+- And finally, the Kube API server client certificates to connect to the kubelets.
+
+### kubelet server
+![kubectl_server](https://github.com/007chiragshah/Kubernetes/assets/131476637/12c835a6-7d82-4b30-8da0-62f475a817c4)
+
+- Next comes the kubelets server.
+- The kubelets server is an ACTPS API server that runs on each node, responsible for managing the node.
+- That's who the API server talks to to monitor the node as well as send information regarding what pods to schedule on this node.
+- As such, you need a key certificate pair for each node in the cluster.
+- Now, what do you name these certificates? Are they all going to be named kubelets? No.
+- They will be named after their nodes.
+- Node zero one, node zero two, and node zero three.
+- Once the certificates are created, use them in the kubelet config file.
+
+![how_to_defn_crt](https://github.com/007chiragshah/Kubernetes/assets/131476637/805ef491-198b-4f55-afac-56caced8f211)
+
+- As always, you specify the root CS certificate and then provide the kubelet node certificates.
+- You must do this for each node in the cluster.
+- We also talked about a set of client certificates that will be used by the kubelet to communicate with the Kube API server.
+- These are used by the kubelet to authenticate into the Kube API server.
+- They need to be generated as well.
+- What do you name these certificates? The API server needs to know which node is authenticating and give it the right set of permissions so it requires 
+  the nodes to have the right names in the right formats.
+- Since the nodes are system components like the kube-scheduler and the controller-manager we talked about earlier, the format starts with the system 
+  keyword, followed by node, and then the node name.
+- In this case, node zero one to node zero three. And how would the API server give it the right set of permissions?
+- Remember we specified a group name for the admin user so the admin user gets administrative privileges?
+- Similarly, the nodes must be added to a group named System Nodes.
+- Once the certificates are generated, they go into the kubeconfig files as we discussed earlier.

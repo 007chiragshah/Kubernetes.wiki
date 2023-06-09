@@ -3210,3 +3210,74 @@
 - Remember we specified a group name for the admin user so the admin user gets administrative privileges?
 - Similarly, the nodes must be added to a group named System Nodes.
 - Once the certificates are generated, they go into the kubeconfig files as we discussed earlier.
+
+***
+## View Certificate Details
+![view_cert](https://github.com/007chiragshah/Kubernetes/assets/131476637/51d53934-8412-4a20-8d8a-7718e47e8a5c)
+
+- we see how we can view certificates in an existing cluster.
+- So you join a new team to help them manage their Kubernetes environment.
+- You're a new administrator to this team.
+- You've been told that there are multiple issues related to certificates in the environment.
+- So you're asked to perform a health check of all the certificates in the entire cluster.
+- What do you do?
+- First of all, it's important to know how the cluster was set up.
+- There are different solutions available for deploying a Kubernetes cluster, and they use different methods to generate and manage certificates.
+- If you were to deploy a Kubernetes cluster from scratch you generate all the certificates by yourself, as we did in the previous lecture.
+- Or else, if you were to rely on an automated provisioning tool like Cube ADM, it takes care of automatically generating and configuring the cluster for 
+  you.
+- While you deploy all the components as native services on the notes in the hard way, the Cube ADM tool deploys these as pods.
+- So it's important to know where to look at, to view the right information.
+- In this lecture, we're going to look, at a cluster provision by Cube ADM, as an example.
+- In order to perform a health check, start by identifying all the certificates used in the system.
+- I've created a sample Excel spreadsheet for you.
+- Check out the resources linked at the end of this lecture to access it.
+- So the idea is to create a list of certificate files used.
+- There are paths, the names configured on them.
+- The alternate names configured, if any, the organization the certificate account belongs to, the issue of the certificate and the expiration date on 
+  the certificate.
+- So how do you get these? Start with the certificate files used.
+
+![kube-api-server](https://github.com/007chiragshah/Kubernetes/assets/131476637/7e5d5c64-b5fc-4f55-b21f-543f015fc7b8)
+
+- For this, in an environment set up by Cube ADM, look for the Cube API server definition file under /etc/kubernetes/manifests folder.
+- The command used to start the API server has information about all the certificates it uses.
+- Identify the certificate file used for each purpose and note it down.
+- Next, take each certificate and look inside it to find more details about that certificate.
+
+### API Servr Certificate
+![api-server-cert](https://github.com/007chiragshah/Kubernetes/assets/131476637/b6c36f9d-d5d4-433f-9e31-b21b33138e25)
+
+- For example, we will start with the API server certificate file.
+- Run the open SSL X509 command and provide the certificate file as input to decode the certificate and view details.
+- Start with a name on the certificate under the subject section.
+- In this case, it's Cube-API Server.
+- Then the alternate names the Cube API server has many, so you must ensure all of them are there.
+- And then check the validity section of the certificate to, identify the expiry date, and then the issuer of the certificate.
+- This should be the CA who issued the certificate. Cube ADM names the Kubernetes CA, as Kubernetes itself.
+- Follow the same procedure to identify information about all the other certificates.
+- Things to look for:
+   - Check to make sure you have the right names,
+   - the right alternate names,
+   - make sure the certificates are part of
+   - the correct organization, and 
+   - most importantly, they're issued by the right issuer and that the certificates are not expired.
+- The certificate requirements are listed in detail in the Kubernetes documentation page.
+
+### check Logs
+![service_log](https://github.com/007chiragshah/Kubernetes/assets/131476637/a14b5300-6a0d-42b5-9b57-151767024c31)
+
+- When you're running to issues you wanna start looking at logs.
+- If you set up the cluster from scratch by yourself and the services are configured as "native services" in the OS, you wanna start looking at the 
+  service logs using the operating systems logging functionality.
+
+![etcd_master_log](https://github.com/007chiragshah/Kubernetes/assets/131476637/316c6af0-8e37-4453-8e54-d6c27d93bb83)
+
+- In case you set up the cluster with Cube ADM then the various components are deployed as pods.
+- So you can look at the logs, using the cube control logs command followed by the pod name.
+- Sometimes if the core components, such as, the Kubernetes API server or the NCD server are down, the cube control commands won't function.
+- In that case, you have to go one level down to Docker to fetch the logs.
+
+![docker_log](https://github.com/007chiragshah/Kubernetes/assets/131476637/6e9854f8-052a-4c89-b14f-440fbad05ae4)
+
+- List all the containers using the Docker PS-A command and then view the logs using the Docker logs command followed by the container ID.

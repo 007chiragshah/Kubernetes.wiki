@@ -3368,9 +3368,17 @@
   responsible for carrying out these specific tasks.
 - We know that if anyone has to sign certificates they need the CA servers route certificate and private key.
 
-![kube controller](https://github.com/007chiragshah/Kubernetes/assets/131476637/85129f8e-d26b-4c91-a27d-2f291f6a607d)
+![kubecontrl-manage yaml](https://github.com/007chiragshah/Kubernetes/assets/131476637/c3e6b379-4a1a-4cdf-8272-25da4da573a5)
 
 - The Controller Manager service configuration has two options where you can specify this.
+
+![kubectrl-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/2430c876-3437-48e5-8fd4-1bbb39fc841a)
+
+![kubectrl-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/08c2af14-c23b-4edc-a5ec-280b9583c3e1)
+
+![kubectrl-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/6c98ba07-77f1-4f6c-ad62-45662ef759b5)
+
+![kubectrl-5](https://github.com/007chiragshah/Kubernetes/assets/131476637/c51e298e-09d8-4c51-a14c-fe77853198d8)
 
 ***
 ## kubeconfig
@@ -3395,7 +3403,7 @@
 - The kubeconfig file is in a specific format.
 
 ### Kube-config file
-
+![kubeconf-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/12feca26-31e2-40d4-9c57-0058f11564ae)
 
 - The kubeconfig file is in a specific format.
 - Let's take a look at that.
@@ -3408,7 +3416,7 @@
 - These users may have different privileges on different clusters.
 - Finally, contexts marry these together.
 - Contexts define which user account will be used to access which cluster.
-- For example, you could create a context named admin at production that will use the admin account to access a production cluster.
+- For example, you could create a context named admin@production that will use the admin account to access a production cluster.
 - Or I may want to access the cluster I have set up on Google with the dev user's credentials to test deploying the application I built.
 - Remember, you're not creating any new users or configuring any kind of user access or authorization in the cluster with this process.
 - You're using existing users with their existing privileges and defining what user you're going to use to access what cluster.
@@ -3417,3 +3425,58 @@
 - The server specification in our command goes into the cluster section.
 - The admin user's keys and certificates goes into the user section.
 - You then create a context that specifies to use the my kube admin user to access the my kube playground cluster.
+
+![kube-config-file-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/ae15361b-0b9c-4de1-8378-bae95d3a1bd5)
+
+- Let's look at a real kubeconfig file now.
+- The kubeconfig file is in a YAML format.
+- It has API version set to v1.
+- The kind is config. And then it has three sections as we discussed:
+- one for clusters, one for contexts and one for users.
+- Each of these is an array format.
+- That way you can specify multiple clusters, users or contexts within the same file.
+- Under clusters, we add a new item for our kube playground cluster.
+- We name it my kube playground and specify the server address under the server field.
+- It also requires the certificate of the certificate authority.
+- We can then add an entry into the user's section to specify details of my kube admin user.
+- Provide the location of the client certificate and key pair so we have now defined the cluster and the user to access the cluster.
+- Next, we create an entry under the context section to link the two together.
+- We will name the context my kube admin at my kube playground.
+- We will then specify the same name we used for cluster and user.
+
+![kube-config-file-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/d1ab0eae-1583-4874-aed8-17c19fade055)
+
+- Follow the same procedure to add all the clusters you daily access, the user credentials you use to access them, as well as the context.
+- Once the file is ready, remember, you don't have to create any object, like you usually do for other Kubernetes objects.
+- The file is left as is and is read by the kubectl command and the required values are used.
+- Now, how does kubectl know
+- which context to choose from? We've defined three contexts here.
+- Which one should it start with?
+- You can specify the default context used by adding a field current context to the kubeconfig file, specify the name of the context to use.
+- In this case, kubectl will always use the context dev user at Google to access the Google clusters using the dev user's credentials.
+- There are command line options available
+
+### View and Modify the config
+![kube-config-file-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/09acd5db-5ce1-4bc5-b3d4-a9c1c5ebcce2)
+
+- There are command line options available within kubectl to view and modify the kubeconfig files.
+- To view the current file being used, run the kubectl config view command.
+- It lists the cluster's contexts and users, as well as the current context that is set.
+- As we discussed earlier, if you do not specify which kubeconfig file to use, it ends up using the default file located in the folder .kube in the 
+  user's home directory.
+- Alternatively, you can specify a kubeconfig file by passing the kubeconfig option in the command line like this.
+
+![kube-config-file-5](https://github.com/007chiragshah/Kubernetes/assets/131476637/f63f0cd1-fec0-44ef-a1c6-c0aa9ccf9f3f)
+
+- We will move our custom config to the home directory so this becomes our default config file.
+- So how do you update your current context?
+- So you've been using my kube admin user to access my kube playground.
+- How do you change the context to use prod user to access the production cluster?
+- Run the kubectl config use context command to change the current context to the prod user at production context.
+- This can be seen in the current context field in the file.
+- So yes, the changes made by kubectl config command actually reflects in the file.
+
+![kube-config-file-6](https://github.com/007chiragshah/Kubernetes/assets/131476637/d5025d67-7cf0-41f3-8e51-3da3d74f5a1a)
+
+- You can make other changes in the file, update or delete items in it using other variations of the kubectl config command.
+- Check them out when you get time.

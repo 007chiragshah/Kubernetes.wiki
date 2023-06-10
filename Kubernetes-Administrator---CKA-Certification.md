@@ -3281,3 +3281,95 @@
 ![docker_log](https://github.com/007chiragshah/Kubernetes/assets/131476637/6e9854f8-052a-4c89-b14f-440fbad05ae4)
 
 - List all the containers using the Docker PS-A command and then view the logs using the Docker logs command followed by the container ID.
+
+***
+## Certificate API
+
+- In this lecture, we look at how to manage certificates and what the certificate API is in Kubernetes.
+- So what have we done so far?
+- I, as an administrator of the cluster, in the process of setting up the whole cluster, have set up a CA server, and bunch of certificates for various 
+  components.
+- We then started the services using the right certificates and it's all up and working.
+- I am the only administrator and user of the cluster and I have my own admin certificate and key.
+- A new admin comes into my team.
+- She needs access to the cluster.
+- We need to get her a pair of certificate and key pair for her to access the cluster.
+- She creates her own private key, generates a certificate signing request, and sends it to me.
+- Since I'm the only admin, I then take the certificate signing request to my CA server, gets it signed by the CA server using the CA server's private 
+  key and route certificate, thereby generating a certificate and then sends the certificate back to her.
+- She now has her own valid pair of certificate and key that she can use to access the cluster.
+- The certificates have a validity period.
+- It ends after a period of time.
+- Every time it expires, we follow the same process of generating a new CSR and getting it signed by the CA.
+- So we keep rotating the certificate files.
+- We keep talking about the CA server, what is the CA server and where is it located in the Kubernetes setup?
+- The CA is really just the pair of key and certificate files we have generated.
+- Whoever gains access to these pair of files can sign any certificate for the Kubernetes environment.
+- They can create as many users as they want put whatever privileges they want.
+- So these files need to be protected and stored in a safe environment.
+- Say we place them on a server that is fully secure, now that server becomes your CA server.
+- The certificate key file is safely stored in that server and only on that server.
+- Every time you want sign a certificate you can only do it by logging into that server.
+- As of now, we have the certificates place on the Kubernetes master node itself, so the master node is also our CA server.
+- The Kubeadm tool does the same thing.
+- It creates a CA pair of files and stores that on the master node itself.
+- So far we have been signing requests manually, but as, and when the users increase and your team grows you need a better automated way to manage the 
+  certificates, signing requests, as well as to rotate certificates when they expire.
+
+![cert-api-server](https://github.com/007chiragshah/Kubernetes/assets/131476637/417c03b0-c793-44de-9788-054311230d81)
+
+- Kubernetes has a built in certificates API that can do this for you. 
+- With the certificates API, you now send a certificate signing request directly to Kubernetes through an API call.
+- This time when the administrator receives a certificate signing request, instead of logging onto the master node and signing the certificate by 
+  himself, he creates a Kubernetes API object called certificate signing request.
+- Once the object is created all certificate signing requests can be seen by administrators of the cluster.
+- The request can be reviewed and approved easily using Kube control commands.
+- This certificate can then be extracted and shared with the user.
+
+### How it done
+![done-](https://github.com/007chiragshah/Kubernetes/assets/131476637/71eeccc2-97bd-4e6a-a2f5-a58d615cc16c)
+
+- Let's see how it is done.
+- A user first creates a key then generates a certificate signing request, using the key with her name on it, then sends the request to the 
+  administrator.
+- The administrator takes a key and creates a certificate signing request object.
+
+![done- 2](https://github.com/007chiragshah/Kubernetes/assets/131476637/1059ab66-2b12-4cfa-9acc-0211b02f1e32)
+
+- The certificate signing request object is created like any other Kubernetes object using a manifest file with the usual fields.
+- The kind is certificate signing request.
+- Under the spec section, specify the groups the user should be part of, and lists the usages of the account as a list of strings.
+- The request field is where you specify the certificate signing request sent by the user but you don't specify it as plain text.
+- Instead, it must be encoded using the base 64 command.
+- Then, move the encoded text into the request field and then submit the request.
+- Once the object is created all certificate signing requests can be seen by administrators by running the Kubectl, get CSR command.
+
+![done-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/628df9c2-5d0b-43ed-9b7e-5757f17e376c)
+
+- Identify the new request and approve the request by running the Kubectl certificate approved command.
+- Kubernetes signs the certificate using the CA key pairs and generates a certificate for the user.
+- This certificate can then be extracted and shared with the user.
+
+![done-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/aee4a4e6-e4e2-4d14-b69b-cf3ba01ead3c)
+
+- View the certificate by viewing it in a YAML format.
+- The generated certificate is part of the output, but as before, it is in a base 64 and coded format.
+- To decode it, take the text and use the base 64 utilities decode option.
+- This gives the certificate in a plain text format.
+- This can then be shared with the end user.
+
+### Who does all this?
+- Now that we have seen how it works
+- Let's see who does all of this for us.
+- If you look at the Kubernetes control plane you see the Kube-api server, the scheduler, the control manager, and CD server, et cetera.
+- Which of these components is actually responsible for all the certificate related operations?
+- All the certificate related operations are carried out by the controller manager.
+- If you look closely at the controller manager, you will see that it has controllers in it called as CSR approving, CSR signing, et cetera, that are 
+  responsible for carrying out these specific tasks.
+- We know that if anyone has to sign certificates they need the CA servers route certificate and private key.
+
+![kube controller](https://github.com/007chiragshah/Kubernetes/assets/131476637/85129f8e-d26b-4c91-a27d-2f291f6a607d)
+
+- The Controller Manager service configuration has two options where you can specify this.
+
+***

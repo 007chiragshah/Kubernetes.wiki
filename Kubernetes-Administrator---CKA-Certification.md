@@ -3373,3 +3373,47 @@
 - The Controller Manager service configuration has two options where you can specify this.
 
 ***
+## kubeconfig
+![kubeconf-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/5ba0e38b-0651-4309-a493-4ec391132c31)
+
+- In this lecture, we look at kubeconfigs in Kubernetes.
+- So far, we have seen how to generate a certificate for a user.
+- You've seen how a client uses the certificate file and key to query the Kubernetes REST API for a list of pods using cURL.
+- In this case, my cluster is called my kube playground, so send a cURL request to the address of the kube-apiserver while passing in the bearer files, 
+  along with the CA certificate as options.
+- This is then validated by the API server to authenticate the user.
+- Now, how do you do that while using the kubectl command?
+
+![kubeconf-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/54d8def6-263d-4f06-9130-fdaee12565aa)
+
+- You can specify the same information using the options server, client key, client certificate, and certificate authority with the kubectl utility.
+- Obviously, typing those in every time is a tedious task, so you move this information to a configuration file called as kubeconfig.
+- And then specify this file as the kubeconfig option in your command.
+- By default, the kubectl tool looks for a file named config under a directory.kube under the user's home directory.
+- So if you clear the kubeconfig file there, you don't have to specify the path to the file explicitly in the kubectl command.
+- That's the reason you haven't been specifying any options for your kubectl commands so far.
+- The kubeconfig file is in a specific format.
+
+### Kube-config file
+
+
+- The kubeconfig file is in a specific format.
+- Let's take a look at that.
+- The config file has three sections: clusters, users, and contexts.
+- Clusters are the various Kubernetes clusters that you need access to.
+- Say you have multiple clusters for development environment or testing environment or prod or for different organizations or on different cloud 
+  providers, et cetera. All those go there.
+- Users are the user accounts with which you have access to these clusters.
+- For example, the admin user, a dev user, a prod user, et cetera.
+- These users may have different privileges on different clusters.
+- Finally, contexts marry these together.
+- Contexts define which user account will be used to access which cluster.
+- For example, you could create a context named admin at production that will use the admin account to access a production cluster.
+- Or I may want to access the cluster I have set up on Google with the dev user's credentials to test deploying the application I built.
+- Remember, you're not creating any new users or configuring any kind of user access or authorization in the cluster with this process.
+- You're using existing users with their existing privileges and defining what user you're going to use to access what cluster.
+- That way you don't have to specify the user certificates and server address in each and every kubectl command you run.
+- So how does it fit into our example?
+- The server specification in our command goes into the cluster section.
+- The admin user's keys and certificates goes into the user section.
+- You then create a context that specifies to use the my kube admin user to access the my kube playground cluster.

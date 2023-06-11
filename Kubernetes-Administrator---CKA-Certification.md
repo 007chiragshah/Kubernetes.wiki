@@ -3444,7 +3444,7 @@
 - We will name the context my kube admin at my kube playground.
 - We will then specify the same name we used for cluster and user.
 
-![kube-config-file-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/d1ab0eae-1583-4874-aed8-17c19fade055)
+![kube-config-file-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/f5c57380-1fe1-427c-a081-ac8edae4cd8d)
 
 - Follow the same procedure to add all the clusters you daily access, the user credentials you use to access them, as well as the context.
 - Once the file is ready, remember, you don't have to create any object, like you usually do for other Kubernetes objects.
@@ -3457,7 +3457,7 @@
 - There are command line options available
 
 ### View and Modify the config
-![kube-config-file-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/09acd5db-5ce1-4bc5-b3d4-a9c1c5ebcce2)
+![kube-config-file-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/8fa1ac18-d9ed-4615-9e71-486a9e146fc4)
 
 - There are command line options available within kubectl to view and modify the kubeconfig files.
 - To view the current file being used, run the kubectl config view command.
@@ -3466,7 +3466,7 @@
   user's home directory.
 - Alternatively, you can specify a kubeconfig file by passing the kubeconfig option in the command line like this.
 
-![kube-config-file-5](https://github.com/007chiragshah/Kubernetes/assets/131476637/f63f0cd1-fec0-44ef-a1c6-c0aa9ccf9f3f)
+![kube-config-file-5](https://github.com/007chiragshah/Kubernetes/assets/131476637/312c9f36-926b-4c89-98ed-698588d3c6bf)
 
 - We will move our custom config to the home directory so this becomes our default config file.
 - So how do you update your current context?
@@ -3476,7 +3476,894 @@
 - This can be seen in the current context field in the file.
 - So yes, the changes made by kubectl config command actually reflects in the file.
 
-![kube-config-file-6](https://github.com/007chiragshah/Kubernetes/assets/131476637/d5025d67-7cf0-41f3-8e51-3da3d74f5a1a)
+![kube-config-file-6](https://github.com/007chiragshah/Kubernetes/assets/131476637/b8077193-b91f-40ad-a5e4-4929b96cca4a)
 
 - You can make other changes in the file, update or delete items in it using other variations of the kubectl config command.
 - Check them out when you get time.
+
+### Name Spaces
+![namespace-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/1f06f597-6de1-4296-b372-b78eadf0e29f)
+
+- What about namespaces?
+- For example, each cluster may be configured with multiple namespaces within it.
+- Can you configure a context to switch to a particular namespace? Yes.
+- The context section in the kubeconfig file can take additional field called namespace where you can specify a particular namespace.
+- This way, when you switch to that context, you will automatically be in a specific namespace.
+
+![cert-in-kube-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/d561b381-d676-48c6-a129-eb6a25dd9e23)
+
+- Finally, a word on certificates.
+- You have seen paths to certificate files mentioned in kubeconfig like this.
+- Well, it's better to use the full path like this.
+
+![cert-in-kube-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/e4cff3dc-81a1-4b07-ad56-d36e23d59952)
+
+- But remember, there's also another way to specify the certificate credentials.
+- Let's look at the first one, for instance, where we configure the path to the certificate authority.
+- We have the contents of the ca.crt file on the right.
+- Instead of using certificate authority field and the path to the file, you may optionally use the certificate authority data field and provide the 
+  contents of the certificate itself but not the file as is.
+- Convert the contents to a Base64 encoded format and then pass that in.
+- Similarly, if you see a file with the certificate's data in the encoded format, use the Base64 decode option to decode the certificate.
+
+***
+## API Groups
+![api_group-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/a165b763-c08e-4b9b-bf4e-aab835bc7f22)
+
+- Before we head into authorization it is necessary to understand about API groups in Kubernetes.
+- But first, what is the Kubernetes API? We learned about the Kube API server.
+- Whatever operations we have done so far with the cluster, we've been interacting with the API server one way or the other, either through the Kube 
+  control utility or directly via REST.
+- Say we want to check the version we can access the API server at the master notes address followed by the port, which is 6-4-4-3, by default, and the 
+  API version. It returns the version.
+- Similarly, to get a list of pods you would access the URL api/v1/pods.
+- Our focus in this lecture is about these API pods the version, and the API.
+- The Kubernetes API is grouped into multiple such groups based on their purpose, such as one for APIs, one for health, one for metrics and logs, etc.
+- The version API is for viewing the version of the cluster, as we just saw.
+- The Metrics and Health API are used to monitor the health of the cluster. The logs are used for integrating with third-party logging applications.
+- In this video, we will focus on the APIs responsible for the cluster functionality.
+- These APIs are categorized into two: the core group and the named group.
+
+![api_group-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/434c5bee-bf71-46be-bc51-ea3d4d6f34c6)
+
+- The core group is where all core functionality exists,
+- such as name, spaces, pods, replication controllers, events and points, nodes, bindings, persistent volumes, persistent volume claims, conflict maps, 
+  secrets, services, et cetera.
+
+![api_group-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/11c8f387-367d-4d85-95ed-1c80dabdf15b)
+
+- The named group APIs are more organized and going forward, all the newer features are going to be made available through these named groups.
+- It has groups under it for apps, extensions, networking, storage, authentication, authorization, et cetera. Shown here are just a few. 
+- Within apps, you have deployments, replica sets, stateful sets.
+- Within networking, you have network policies.
+- Certificates have these certificate signing requests that we talked about earlier in the section.
+- So the ones at the top are API groups, and the ones at the bottom are resources in those groups.
+- Each resource in this has a set of actions associated with them; Things that you can do with these resources, such as list the deployments, get 
+  information about one of these deployments, create a deployment, delete a deployment, update a deployment, watch a deployment, et cetera.
+- These are known as verbs.
+
+![api_group-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/17bcaf41-ca5f-480d-b341-0b7c24630dbd)
+
+- The Kubernetes API reference page can tell you what the API group is for each object; select an object, and the first section in the documentation page 
+  shows it's group details,
+- v1 core is just v1.
+
+![api_group-5](https://github.com/007chiragshah/Kubernetes/assets/131476637/363c0922-c7b5-41ba-8d77-f40b85d8ad31)
+
+- You can also view these on your Kubernetes cluster.
+- Access your Kube API server at port 6-4-4-3 without any path and it will list you the available API groups. 
+- And then, within the named API groups it returns all the supported resource groups.
+
+![api_group-6](https://github.com/007chiragshah/Kubernetes/assets/131476637/e4201daf-c79e-46c8-9580-6e8c43ebae4b)
+
+- A quick note on accessing the cluster API like that.
+- If you were to access the API directly through cURL as shown here, then you will not be allowed access except for certain APIs like version, as you 
+  have not specified any authentication mechanisms.
+- So you have to authenticate to the API using your certificate files by passing them in the command line like this.
+
+![kubectl-proxy-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/acaf2990-e309-4fb8-a12d-97fbad13f0ac)
+
+- An alternate option is to start a Kube control proxy client.
+- The Kube control proxy command launches a proxy service locally on port 8-0-0-1 and uses credentials and certificates from your Kube config file to 
+  access the cluster.
+- That way, you don't have to specify those in the cURL command.
+- Now you can access the Kube control proxy service at port 8-0-0-1 and the proxy will use the credentials from Kube config file to forward your request 
+  to the Kube API server.
+- This will list all available APIs at root.
+- So here are two terms that kind of sound the same;
+- The Kube proxy and Kube control proxy. Well, they're not the same.
+- We discussed about Kube proxy earlier this course.
+- It is used to enable connectivity between pods and services across different nodes in the cluster.
+- We discuss about Kube proxy in much more detail later in this course.
+- Whereas Kube control proxy is an ACTP proxy service created by Kube control utility to access the Kube API server.
+
+![api_group-key-takeway](https://github.com/007chiragshah/Kubernetes/assets/131476637/45052dc2-298d-45c5-8ce7-a4d1ee4f54f6)
+
+- So what to take away from this?
+- All resources in Kubernetes are grouped into different API groups.
+- At the top level, you have core API group and named API group.
+- Under the named API group, you have one for each section.
+- Under these API groups, you have the different resources and each resource has a set of associated actions known as verbs.
+- In the next section on authorization,
+- we can see how we use these to allow or deny access to users.
+
+***
+## Authorization
+- We saw how someone can gain access to a cluster.
+- We saw different ways that someone, a human or a machine, can get access to the cluster.
+- Once they gain access, what can they do? That's what authorization defines.
+
+![Auth-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/762c5591-17db-42da-846f-21648d721d9f)
+
+- First of all, why do you need authorization in your cluster?
+- As an administrator of the cluster we were able to perform all sorts of operations in it,
+- such as viewing various objects like pods and nodes and deployments creating or deleting objects such as adding or deleting pods or even nodes in the 
+  cluster.
+- As an admin, we are able to perform any operation but soon we will have others accessing the cluster as well
+- such as the other administrators, developers, testers or other applications like monitoring applications or continuous delivery applications like 
+  Jenkins, et cetera.
+- So, we will be creating accounts for them to access the cluster by creating usernames and passwords or tokens, or signed TL certificates or service 
+  accounts as we saw in the previous lectures.
+- But we don't want all of them to have the same level of access as us.
+- For example, we don't want the developers to have access to modify our cluster configuration, like adding or deleting nodes or the storage or 
+  networking configurations.
+- We can allow them to view but not modify, but they could have access to deploying applications.
+- The same goes with service accounts, we only want to provide the external application the minimum level of access to perform its required operations.
+- When we share our cluster between different organizations or teams, by logically partitioning it using name spaces, we want to restrict access to the 
+  users to their name spaces alone.
+- That is what authorization can help you within the cluster.
+- There are different authorization mechanisms supported by Kubernetes:
+   1. Node Authorisation,
+   2. Attribute based Authorisation,
+   3. Role based authorisation, and
+   4. Webhook
+
+### 1. Node Authorisation
+![Auth-2-Node_auth](https://github.com/007chiragshah/Kubernetes/assets/131476637/afaee415-7fe8-445f-abeb-dfc956a5cfda)
+
+- We know that the Kube API Server is accessed by users like us for management purposes, as well as the kubelets on node within the cluster for 
+  management process within the cluster.
+- The kubelet accesses the API server to read information about services and points, nodes, and pods.
+- The kubelet also reports to the Kube API Server with information about the node, such as its status.
+- These requests are handled by a special authorizer known as the Node Authorizer.
+- In the earlier lectures, when we discussed about certificates, we discussed that the kubelets should be part of the system nodes group and have a name 
+  prefixed with system node. 
+- So any request coming from a user with the name system node and part of the system nodes group is authorized by the node authorizer, and are granted 
+  these privileges, the privilege is required for a kubelet.
+- So that's access within the cluster.
+
+### 2. Attribute based authorisation
+![Auth-3-ABAC](https://github.com/007chiragshah/Kubernetes/assets/131476637/373e04e4-8f90-4ff5-b1be-8f5fd1358024)
+
+- Let's talk about external access to the API. For instance, a user.
+- Attribute-based authorization is where you associate a user or a group of users with a set of permissions.
+- In this case, we say the dev user can view, create and delete pods.
+- You do this by creating a policy file with a set of policies defined in adjacent format this way you pass this file into the API server.
+
+![Auth-4-ABAC-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/9c0cbbfb-d7a4-45cd-a60d-9967af014b28)
+
+- Similarly, we create a policy definition file for each user or group in this file.
+- Now, every time you need to add or make a change in the security, you must edit this policy file manually and restart the Kube API Server.
+- As such, the attribute-based access control configurations are difficult to manage.
+
+### 3. Role based authorisation
+![Auth-5-RBAC](https://github.com/007chiragshah/Kubernetes/assets/131476637/3c690627-1180-4200-8a23-2a2cbaaef87e)
+
+- Role-based access controls make these much easier. 
+- With role-based access controls, instead of directly associating a user or a group with a set of permissions, we define a role, in this case for 
+  developers.
+- We create a role with the set of permissions required for developers then we associate all the developers to that role.
+- Similarly, create a role for security users with the right set of permissions required for them then associate the user to that role.
+- Going forward, whenever a change needs to be made to the user's access we simply modify the role and it reflects on all developers immediately.
+- Role-based access controls provide a more standard approach to managing access within the Kubernetes cluster.
+- We will look at role-based access controls in much more detail in the next lecture.
+
+### 4. Webhook
+![Auth-6-Webhook](https://github.com/007chiragshah/Kubernetes/assets/131476637/d2f79992-4d44-4c0c-af53-10b181a81d08)
+
+- Now, what if you want to outsource all the authorization mechanisms?
+- Say you want to manage authorization externally and not through the built-in mechanisms that we just discussed.
+- For instance, Open Policy Agent is a third-party tool that helps with admission control and authorization.
+- You can have Kubernetes make an API call to the Open Policy Agent with the information about the user and his access requirements, and have the Open 
+  Policy Agent decide if the user should be permitted or not.
+- Based on that response, the user is granted access.
+
+### Authorization Mode
+![Auth-7-Auth-Mode](https://github.com/007chiragshah/Kubernetes/assets/131476637/63c0b474-6a94-4cab-8cd3-65a39734a07f)
+
+- Now, there are two more modes in addition to what we just saw: 1. Always Allow, and 2. Always Deny
+- As the name states, Always Allow, allows all requests without performing any authorization checks.
+- Always Deny, denies all requests.
+- So, where do you configure these modes? Which of them are active by default? Can you have more than one at a time?
+- How does authorization work if you do have multiple ones configured?
+- The modes are set using the Authorization Mode Option on the Kube API Server.
+- If you don't specify this option, it is set to Always Allow by default.
+- You may provide a comma separated list of multiple modes that you wish to use.
+- In this case, I wanna set it to node-rbac and webhook.
+- When you have multiple modes configured your request is authorized using each one in the order it is specified.
+
+![Auth-8-Auth-Mode-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/babf69c7-44b7-4a2b-b0fc-c745646321fb)
+
+- For example, when a user sends a request it's first handled by the Node Authorizer.
+- The Node Authorizer handles only node requests, so it denies the request.
+- Whenever a module denies a request it is forwarded to the next one in the chain.
+- The role-based access control module performs its checks and grants the user permission.
+- Authorization is complete and user is given access to the requested object.
+- So, every time a module denies the request it goes to the next one in the chain and as soon as a module approves the request no more checks are done 
+  and the user is granted permission.
+
+***
+## Roll Based Access Control in Detail - RBAC
+![rbac-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/cf78c868-93c6-4b39-9551-5e2bb22741ac)
+
+- So how do we create a role? We do that by creating a role object.
+- So, we create a role definition file with the API version set to our back.authorization.K.IU/V1 and kind said to role, we name the role developer as we 
+  are creating this role for developers, and then we specify rules.
+- Each rule has three sections: API groups, resources, and works.
+- The same things that we talked about in one of the previous lectures.
+- For Core group you can leave the API group section as blank.
+- For any other group, you specify the group name.
+- The resources that we want to give developers access to are pods.
+- The actions that they can take are list, get, create, and delete.
+- Similarly, to allow the developers to create conflict maps, we add another rule to create config map.
+- You can add multiple rules for a single role like this.
+- Create the role using the cube control create roll command.
+
+![rbac-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/53f58dd9-a167-4ec3-94d5-dbbac7dda404)
+
+- The next step is to link the user to that role.
+- For this, we create another object called roll binding.
+- The roll binding object links a user object to a role.
+- We will name it dev user to Developer Binding. The kind is role binding.
+- It has two sections.
+- The subjects is where we specify the user details.
+- The roll ref section is where we provide the details of the roll we created.
+- Create the role binding using the cube control create command.
+- Also note that the roles and role bindings fall under the scope of name spaces.
+- So here the dev user gets access to pot and convict maps within the default name space.
+- If you want to limit the dev user's access within a different name space then specify the name space within the metadata of the definition file while 
+  creating them.
+
+### View Roles
+![rbac-3-view](https://github.com/007chiragshah/Kubernetes/assets/131476637/b303fb62-8f2b-40f5-ba4d-928df03730cf)
+
+- To view the created roles, run the kubectl get rolls command.
+- To list role bindings, run the cube control, get roll bindings command.
+- To view more details about the role, run the cube control describe role developer command.
+- Here you see the details about the resources and permissions for each resource.
+
+![rbac-4-view-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/f22ec162-ad2e-46d0-a1a4-7d851a094d24)
+
+- Similarly, to view details about rule bindings run the kubectl describe rolled bindings command.
+- Here you can see details about an existing role binding.
+
+![rbac-5-checkacces](https://github.com/007chiragshah/Kubernetes/assets/131476637/7ddb0472-bd64-40c6-bb57-fc29b89fe61f)
+
+- What if you being a user would like to see if you have access to a particular resource in the cluster?
+- You can use the Q control oath can I command, and check if you can say, create deployments, or say delete notes.
+- If you're an administrator, then you can even impersonate another user to check their permission.
+- For instance, say you were tasked to create necessary set of permissions for a user to perform a set of operations, and you did that, but you would 
+  like to test if what you did is working.
+- You don't have to authenticate as the user to test it.
+- Instead, you can use the same command with the AS user option like this.
+- Since we did not grant the developer permissions to create deployments, it returns no.
+- The dev user has access to creating pods though.
+- You can also specify the name space in the command like this, the dev user does not have permission to create a pod in the test name space.
+
+![rbac-6-resourcename](https://github.com/007chiragshah/Kubernetes/assets/131476637/e01530c0-87bd-4f42-9cef-723c0e62273d)
+
+- Well, a quick note on resource names.
+- We just saw how you can provide access to users for resources like pods within the name space.
+- You can go one level down and allow access to specific resources alone.
+- For example, say you have five parts in namespace you wanna give access to a user to pods, but not all pods.
+- You can restrict access to the blue and orange pod alone by adding a resource names field to the rule.
+
+***
+## Cluster Roles
+![cr-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/15afce06-c3f3-43cd-aa75-8c8d35528441)
+
+- When we talked about roles and role bindings, we said that roles and role bindings are namespaced, meaning they are created within namespaces.
+- If you don't specify a namespace, they are created in the default namespace and control access within that namespace alone.
+
+![cr-2-namespace](https://github.com/007chiragshah/Kubernetes/assets/131476637/b1570f14-9deb-4834-a7e1-a2819e5b8ef9)
+
+- In one of the previous lectures,
+- we discussed about namespaces and how it helps in grouping, or isolating, resources like pods, deployments, and services.
+- But what about other resources like nodes?
+- Can you group or isolate nodes within a namespace?
+- Like can you say node 01 is part of the dev namespace? No, those are cluster-wide or cluster-scoped resources.
+- They cannot be associated to any particular namespace.
+- So the resources are categorized as either namespaced or cluster-scoped.
+
+![cr-3-namespace-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/6ff7636c-0611-4475-9520-4702deddc031)
+
+- Now we have seen a lot of namespaced resources throughout this course, like pods, and replica sets, and jobs, deployments, services, secrets, and in 
+  the last lecture, we saw two new roles and role bindings.
+- These resources are created in the namespace you specify when you created them.
+- If you don't specify a namespace, they are created in the default namespace.
+- To view them, or delete them, or update them, you always specify the right namespace
+- The cluster-scoped resources are those where you don't specify a namespace when you create them, like nodes, persistent volumes, versus the cluster 
+  roles and cluster roled bindings that we're gonna look at in this lecture.
+- Certificate signing request we saw earlier, and namespace objects themselves, are, of course, not namespaced.
+- Note that this is not a comprehensive list of resources.
+- To see a full list of namespaced and non-namespaced resources, run the kubectl API resources command with the namespaced option set.
+
+![cr-4-namespace-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/6a2c1f5d-ea6f-4b2f-a7f6-328b0cdd4823)
+
+- In the previous lecture, we saw how to authorize a user to namespace resources.
+- We used roles and role bindings for that.
+- But how do we authorize users to cluster-wide resources like nodes or persistent volumes.
+- That is where you use cluster roles and cluster role bindings.
+
+![cr-5](https://github.com/007chiragshah/Kubernetes/assets/131476637/75c67aba-a088-4bfa-8d99-abac0959e5bb)
+
+- Cluster roles are just like roles, except they are for cluster-scoped resources.
+- For example, a cluster admin role can be created to provide a cluster administrator permissions to view, create, or delete nodes in a cluster.
+- Similarly, a storage administrator role can be created to authorize a storage admin to create persistent volumes and claims.
+- Create a cluster role definition file with the kind cluster role and specify the rules as we did before.
+- In this case, the resources are nodes, then create the cluster role.
+
+![cr-6](https://github.com/007chiragshah/Kubernetes/assets/131476637/d5dedae8-0d75-42f8-b8a0-79bbbb65371e)
+
+- For this, we create another object called cluster role binding.
+- The role binding object links the user to the role.
+- We will name it Cluster Admin Role Binding.
+- The kind is cluster role binding.
+- Under subjects, we specify the user details, cluster admin user in this case.
+- The role ref section is where we provide the details of the cluster role we created.
+- Create the role binding using the kubectl create command.
+
+![cr-7](https://github.com/007chiragshah/Kubernetes/assets/131476637/29432ecb-f8ad-47de-8e65-b45f9287bedb)
+
+- One thing to note before I let you go.
+- We said that cluster roles and binding are used for cluster-scoped resources, but that is not a hard rule.
+- You can create a cluster role for namespaced resources as well.
+- When you do that, the user will have access to these resources across all namespaces.
+- Earlier, when we created a role to authorize a user to access pod, the user had access to pods in a particular namespace alone. With cluster roles, 
+  when you authorize a user to access the pods, the user gets access to all pods across the cluster.
+- Kubernetes creates a number of cluster roles by default when the cluster is first set up.
+
+***
+## Service Accounts
+![sa-](https://github.com/007chiragshah/Kubernetes/assets/131476637/c89fbe14-b808-4388-bdf4-71a28b8e8c9e)
+
+- In this lecture, we will talk about service accounts in Kubernetes.
+- The concept of service accounts is linked to other security related concepts in Kubernetes, such as authentication, authorization, role-based access 
+  controls, et cetera.
+- However, as part of the Kubernetes for the application developers exam curriculum, you only need to know how to work with service accounts.
+- We have detailed sections covering the other concepts and security in the Kubernetes administrators course.
+- So there are two types of accounts in Kubernetes: a user account and a service account.
+- As you might already know, the user account is used by humans, and service accounts are used by machines.
+- A user account could be for an administrator accessing the cluster to perform administrative tasks, or a developer accessing the cluster to deploy 
+  applications, et cetera.
+- A service account could be an account used by an application to interact with a Kubernetes cluster.
+- For example, a monitoring application like Prometheus uses a service account to pull the Kubernetes API for performance metrics.
+- An automated build tool like Jenkins uses service accounts to deploy applications on the Kubernetes cluster.
+
+![sa-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/9273a011-5f59-496f-bf59-e220ace7be06)
+
+- Let's take an example.
+- I've built a simple Kubernetes dashboard application named My Kubernetes Dashboard.
+- It's a simple application built in Python, and all that it does when deployed is retrieve the list of pods on a Kubernetes cluster by sending a request 
+  to the Kubernetes API and displayed on a webpage.
+- In order for my application to query the Kubernetes API,it has to be authenticated.
+
+### create service account
+![sa- 3](https://github.com/007chiragshah/Kubernetes/assets/131476637/102a093f-af3a-4791-9edd-51f37af11442)
+
+- To create a service account, run the command kubectl create serviceaccount followed by the account name, which is dashboard -sa in this case.
+- To view the service accounts, run the kubectl get serviceaccount command.
+- This will list all the service accounts.
+- When the service account is created, it also creates a token automatically.
+- The service account token is what must be used by the external application while authenticating to the Kubernetes API.
+- The token, however, is stored as a secret object.
+- In this case, it's named dashboard -sa -token -kbbdm.
+
+![sa-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/78a11cc0-cfa6-4a6d-b16d-077d73c4b88e)
+
+- So when a service account is created, it first creates the service account object, and then generates a token for the service account.
+- It then creates a secret object and stores that token inside the secret object.
+- The secret object is then linked to the service account.
+- To view the token, view the secret object by running the command kubectl describe secret.
+
+![sa-5](https://github.com/007chiragshah/Kubernetes/assets/131476637/80ec6824-5c3a-47a6-98db-e4839a9df136)
+
+- This token can then be used as an authentication bearer token while making a REST call to the Kubernetes API.
+- For example, in this simple example using curl, you could provide the bearer token as an authorization header while making a REST call to the 
+  Kubernetes API.
+- In case of my custom dashboard application, copy and paste the token into the tokens field to authenticate the dashboard application.
+- So that's how you create a new service account and use it.
+
+![sa-6](https://github.com/007chiragshah/Kubernetes/assets/131476637/beb32794-8a4c-4673-866c-98b5478f2f76)
+
+- You can create a service account, assign the right permissions using role-based access control mechanisms,
+- which is out of scope for this course, and export your service account tokens and use it to configure your third-party application to authenticate to 
+  the Kubernetes API.
+- But what if your third-party application is hosted on the Kubernetes cluster itself?
+- For example, we can have our custom Kubernetes dashboard application or the Prometheus application deployed on the Kubernetes cluster itself.
+- In that case, this whole process of exporting the service account token and configuring the third-party application to use it can be made simple by 
+  automatically mounting the service token secret as a volume inside the pod hosting the third-party application.
+- That way, the token to access the Kubernetes API is already placed inside the pod and can be easily read by the application.
+- You don't have to provide it manually.
+
+### Default Service Account
+![sa-7](https://github.com/007chiragshah/Kubernetes/assets/131476637/504e5a0c-9a28-48b7-8610-8d89f9ca6e85)
+
+- If you go back and look at the list of service accounts, you will see that there is a default service account that exists already.
+- For every name space in Kubernetes, a service account named default is automatically created.
+- Each namespace has its own default service account.
+- Whenever a pod is created, the default service account and its token are automatically mounted to that pod as a volume mount.
+- For example, we have a simple pod definition file that creates a pod using my custom Kubernetes dashboard image.
+- We haven't specified any secrets or volume mounts in the definition file.
+- However, when the pod is created if you look at the details of the pod by running the kubectl describe pod command,
+- you see that a volume is automatically created from the secret named default token, which is in fact the secret containing the token for this default 
+  service account.
+- The secret token is mounted at location /var/run/secret/kubernetes.io/serviceaccount inside the pod.
+
+![sa-8](https://github.com/007chiragshah/Kubernetes/assets/131476637/22cb6c03-c09e-4330-bd70-7d8a79afb1c5)
+
+- So from inside the pod, if you run the ls command to list the contents of the directory, you will see the secret mounted as three separate files.
+- The one with the actual token is the file named token.
+- If you view contents of that file, you will see the token to be used for accessing the Kubernetes API.
+- Now, remember that the default service account is very much restricted.
+- It only has permission to run basic Kubernetes API queries.
+
+### To change the service account
+![sa-9](https://github.com/007chiragshah/Kubernetes/assets/131476637/ca9031fc-734e-4297-ac17-89886afc5ea4)
+
+- Now, remember that the default service account is very much restricted.
+- It only has permission to run basic Kubernetes API queries.
+- If you'd like to use a different service account such as the one we just created, modify the pod definition file to include a service account field, 
+  and specify the name of the new service account.
+- Remember, you cannot edit the service account of an existing pod.
+- You must delete and recreate the pod.
+- However, in case of a deployment, you will be able to edit the service account as any changes to the pod definition file will automatically trigger a 
+  new rollout for the deployment.
+- So the deployment will take care of deleting and recreating new pods with the right service account.
+- When you look at the pod details now, you see that the new service account is being used.
+- So remember, Kubernetes automatically mounts the default service account if you haven't explicitly specified any.
+- You may choose not to mount a service account automatically by setting the automountServiceAccountToken field to false in the pod's back section.
+
+***
+## Image Security
+![is-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/08017daf-16cb-4520-ad85-89807146bd80)
+
+- We will start with the basics of image names and then work our way towards secure image repositories and how to configure your pods to use images from 
+  secure repositories.
+- We deployed a number of different kinds of pods hosting different kinds of applications throughout this course, like web apps and databases and Redis 
+  cache, et cetera.
+- Let's start with a simple pod definition file.
+- For instance, here we have used the Nginx image to deploy an Nginx container.
+
+![is-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/dcf0db0a-0896-41c2-b7e3-6967fdcfb032)
+
+- Let's take a closer look at this image name.
+- The name is Nginx but what is this image and where is this image pulled from?
+- This name follows Docker's image naming convention.
+- Nginx here is the image or the repository name.
+- When you say Nginx, it's actually library slash Nginx.
+- The first part stands for the user or the account name.
+- So, if you don't provide a user or account name, it assumes it to be library.
+- Library is the name of the default account where Docker's official images are stored.
+- These images promote best practices and are maintained by a dedicated team who are responsible for reviewing and publishing these official images.
+- Now, if you were to create your own account and create your own repositories or images under it, then you would use a similar pattern.
+- So instead of library, it would be your name or your company's name.
+- Now, where are these images stored and pulled from?
+- Since we have not specified the location where these images are to be pulled from, it is assumed to be Docker's default registry, Docker hub.
+- The DNS name for which is docker.io.
+- The registry is where all the images are stored.
+- Whenever you create a new image or update an image, you push it to the registry and every time anyone deploys this application, it is pulled from the 
+  registry.
+- There are many other popular registries as well.
+- Google's registry is at gcr.io, where a lot of Kubernetes related images are stored, like the ones used for performing end-to-end tests on the cluster.
+- These are all publicly accessible images that anyone can download and access.
+
+![is-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/868184f8-9882-46d2-8808-720ef772a753)
+
+- When you have applications built in-house that shouldn't be made available to the public, hosting an internal private registry may be a good solution.
+- Many cloud service providers, such as AWS, Azure or GCP, provide a private registry by default.
+- On any of these solutions, be it on Docker hub or Google's registry or your internal private registry, you may choose to make a repository private so 
+  that it can be accessed using a set of credentials.
+- From Docker's perspective, to run a container using a private image, you first log into your private registry using the Docker login command. Input 
+  your credentials.
+- Once successful, run the application using the image from the private registry.
+
+![is-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/2ac6cd56-b36f-4536-90e1-e3d563b4bbd3)
+
+- Going back to our pod definition file, to use an image from our private registry, we replace the image name with the full path to the one in the 
+  private registry.
+- But how do we implement the authentication, the login part? How does Kubernetes get the credentials to access the private registry? 
+- Within Kubernetes, we know that the images are pulled and run by the Docker run time on the worker nodes.
+- How do you pass the credentials to the docker run times on the worker nodes?
+- For that, we first create a secret object with the credentials in it.
+- The secret is of type docker registry and we name it regcred.
+- Docker registry is a built in secret type that was built for storing Docker credentials.
+- We then specify the registry server name, the username to access the registry, the password, and the email address of the user.
+- We then specify the secret inside our pod definition file under the image pull secret section.
+- When the pod is created, Kubernetes or the kubelets on the worker node uses the credentials from the secret to pull images.
+
+***
+## Docker Security
+![docker-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/4209cbc8-4f37-4ee9-95c0-4e1b85e2cb30)
+
+- we will talk about security contexts in Kubernetes.
+- But before we get into that, it is important to have some knowledge about security in Docker.
+- In this lecture, we will look at the various concepts related to security in Docker.
+- Let us start with a host with Docker installed on it.
+- This host has a set of its own processes running, such as a number of operating system processes, the Docker daemon itself, the SSH server, et cetera.
+- We will now run an Ubuntu Docker container that runs a process that sleeps for an hour.
+- We have learned that unlike virtual machines, containers are not completely isolated from their host.
+- Containers and the host share the same kernel.
+- Containers are isolated using namespaces in Linux.
+- The host has a namespace and the containers have their own namespace.
+- All the processes run by the containers are in fact run on the host itself but in their own namespace.
+
+![docker-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/7c663934-c413-4d4f-9915-b9d0744f1de5)
+
+- As far as the Docker container is concerned, it is in its own namespace and it can see its own processes only.
+- It cannot see anything outside of it or in any other namespace.
+- So when you list the processes from within the Docker container, you see the sleep process with a process ID of one.
+
+![docker-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/98e0c8a5-8ade-4dac-924c-fe9790ec6de5)
+
+- For the Docker host, all processes of its own, as well as those in the child namespaces are visible as just another process in the system.
+- So when you list the processes on the host, you see a list of processes, including the sleep command but with a different process ID.
+- This is because the processes can have different process IDs in different namespaces, and that's how Docker isolates containers within a system. So 
+  that's process isolation.
+- Let us now look at users in context of security.
+- The Docker host has a set of users, a root user, as well as a number of non-root users.
+- By default, Docker runs processes within containers as the root user.
+- This can be seen in the output of the commands we ran earlier.
+- Both within the container and outside the container on the host, the process is run as the root user.
+- Now, if you do not want the process within the container to run as the root user you may set the user using the user option within the Docker run 
+  command and specify the new user ID.
+- You will see that the process now runs with the new user ID.
+
+![docker-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/fba93c4b-d7ad-4ec5-8934-9e2114f6d5cf)
+
+- Another way to enforce user security is to have this defined in the Docker image itself at the time of creation.
+- For example, we will use the default Ubuntu image and set the user ID to 1,000 using the user instruction.
+- Then build the custom image.
+- We can now run this image without specifying the user ID and the process will be run with the user ID 1,000.
+- Let us take a step back.
+- What happens when you run containers as the root user? Is the root user within the container the same as the root user on the host?
+- Can the process inside the container do anything that the root user can do on the system? If so, isn't that dangerous?
+- Well, Docker implements a set of security features that limits the abilities of the root user within the container.
+- So the root user within the container isn't really like the root user on the host.
+- Docker uses Linux capabilities to implement this.
+- As we all know, the root user is the most powerful user on a system.
+- The root user can literally do anything, and so does a process run by the root user.
+- It has unrestricted access to the system, from modifying files and permissions on files, access control, creating or killing processes, setting group 
+  ID or user ID, performing network-related operations,
+- such as binding two network ports, broadcasting on a network, controlling network ports, system-related operations, like rebooting the host, 
+  manipulating system clock, and many more.
+
+***
+## Security Context
+![cs-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/13dbbf26-91b5-4f8a-9f1d-8a078555917a)
+
+- As we saw in the previous lecture, when you run a Docker container, you have the option to define a set of security standards,
+- such as the ID of the user used to run the container, the Linux capabilities that can be added or removed from the container, et cetera.
+
+![cs-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/d57ee319-4978-48c4-919a-a8384e2e9c1a)
+
+- These can be configured in Kubernetes as well.
+- As you know already, in Kubernetes, containers are encapsulated in Pods.
+- You may choose to configure the security settings at a container level or at a Pod level.
+- If you configure it at a Pod level, the settings will carry over to all the containers within the Pod.
+- If you configure it at both the Pod and the container, the settings on the container will override the settings on the Pod.
+- Let us start with a Pod definition file.
+- This pod runs an ubuntu image with the sleep command.
+- To configure security context on the container, add a field called security context under the spec section of the Pod.
+- Use the run as user option to set the user ID for the Pod.
+
+![cs-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/0395f97d-7321-4b2a-b20d-ee8a8b0048f3)
+
+- To set the same configuration on the container level, move the whole section under the container specification like this.
+- To add capabilities, use the capabilities option, and specify a list of capabilities to add to the Pod.
+- Well, that's all on Security Contexts in Kubernetes.
+
+***
+## Network Policies
+![np-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/3835b38d-64f2-4220-b274-d9c3e1b08252)
+
+- So let us first get our networking and security basics right.
+- We will start with a simple example of a traffic flowing through a web app and database server.
+- So you have a web server serving front end to users an app server serving backend APIs, and a database server.
+- The user sends in a request to the web server at port 80.
+- The web server then sends a request to the API server at port 5000 in the backend.
+- The API server then fetches data from the database server at port 3306, and then sends the data back to the user. A very simple setup.
+
+![np-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/dbe84fcd-5d70-4aee-b33f-7b42542b68ac)
+
+- So there are two types of traffic here, ingress and egress.
+- For example, for a web server, the incoming traffic from the users is an ingress traffic and the outgoing request to the app server is egress traffic 
+  and that is denoted by the straight arrow.
+- When you define ingress and egress, remember you're only looking at the direction in which the traffic originated.
+- The response back to the user denoted by the dotted lines do not really matter.
+- Similarly, in case of the backend API server, it receives ingress traffic from the web server on port 5000 and has egress traffic to port 3306 to the 
+  database server.
+- And from the database server's perspective, it receives ingress traffic on port 3306 from the API server.
+
+![np-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/3a543aad-66cd-46d3-92fa-610ba34143ab)
+
+- If we were to list the rules required to get this working,
+- we would have an ingress rule that is required to accept HTTP traffic on port 80 on the web server, an egress rule to allow traffic from the web server 
+  to port 5000 on the API server,
+- An ingress rule to accept traffic on port 000 on the API server and an egress rule to allow traffic to port 3306 on the database server.
+- And finally, an ingress rule on the database server to accept traffic on port 3306.
+- So that's the basic of traffic flow and rules.
+
+### Network Security
+
+![np-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/8c112e88-82e4-406a-bdb1-6c4814592062)
+
+- Let us now look at network security in Kubernetes.
+- So we have a cluster with a set of nodes hosting a set of pods and services.
+- Each node has an IP address and so does each pod as well as service.
+
+![np-5](https://github.com/007chiragshah/Kubernetes/assets/131476637/4300028c-9305-4efb-9d36-449ac95b5e2c)
+
+- One of the prerequisite for networking in Kubernetes is whatever solution you implement, the pods should be able to communicate with each other 
+  without having to configure any additional settings like routes.
+- For example, in this network solution, all pods are on a virtual private network that spans across the node in the Kubernetes cluster and they can all 
+  by default reach each other using the IPs or pod names or services configured for that purpose.
+- Kubernetes is configured by default with an all allow rule that allows traffic from any pod to any other pod or services within the cluster.
+
+### Network Policy Again..
+![np-6](https://github.com/007chiragshah/Kubernetes/assets/131476637/cfd99a8e-01d6-4991-886c-378f20707478)
+
+- Let us now bring back our earlier discussion and see how it fits into Kubernetes.
+- For each component in the application, we deploy a pod.
+- One for the front end web server, for the API server and one for the database.
+- We create services to enable communication between the as well as to the end user.
+- Based on what we discussed in the previous slide, by default, all the three pods can communicate with each other within the Kubernetes cluster.
+- What if we do not want the front end web server to be able to communicate with the database server directly?
+- Say, for example, your security teams and audits require you to prevent that from happening.
+- That is where you would implement a network policy to allow traffic to the DB server only from the API server.
+- And network policy is another object in the Kubernetes namespace just like pods, replica sets or services, you link a network policy to one or more 
+  pods.
+- You can define rules within the network policy.
+
+![np-7](https://github.com/007chiragshah/Kubernetes/assets/131476637/8ca22bf0-a4c8-48cc-b832-74e1326b9dd8)
+
+- In this case, I would say only allow ingress traffic from the API pod on port 3306.
+- Once this policy is created, it blocks all other traffic to the pod and only allows traffic that matches the specified rule.
+- Again, this is only applicable to the pod on which the network policy is applied.
+
+### Network Policy - Selector
+![np-8](https://github.com/007chiragshah/Kubernetes/assets/131476637/4c3ef173-7eed-4e10-bdce-1a868bd93894)
+
+- So how do you apply or link a network policy to a pod?
+- We use the same technique that was used before to link replica sets or services to pod, labels and selectors.
+- We label the pod and use the same labels on the port selector field in the network policy and then we build our rule.
+- Under policy types, specify whether the rule is to allow ingress or egress traffic or both.
+
+![np-9](https://github.com/007chiragshah/Kubernetes/assets/131476637/f6531872-30c7-437c-b957-5aebc5057c70)
+
+- In our case, we only want to allow ingress traffic to the DB pod, so we add ingress.
+- Next, we specify the ingress rule.
+- That allows traffic from the API pod and you specify the API pod again using labels and selectors.
+- And finally, the port to allow traffic on, which is 3306.
+
+![np-10](https://github.com/007chiragshah/Kubernetes/assets/131476637/8e55fa77-8581-4008-9087-fedc0f8717b8)
+
+- Let us put all that together.
+- We start with a blank object definition file, and as usual, we have API version, kind, metadata and spec.
+- The API version is networking.kh.io/v1.
+- The kind is network policy, we will name the policy DB-policy and then under the spec section,
+- we will first move the pod selector to apply this policy to the DB pod.
+- Then we will move the rule we created in the previous slide under it, and that's it.
+
+![np-11](https://github.com/007chiragshah/Kubernetes/assets/131476637/31fc7cde-6567-47d0-9ac0-5098fbe7a597)
+
+- We have our first network policy ready.
+- Now note that ingress or egress isolation only comes into effect if you have ingress or egress in the policy types.
+- In this example, there's only ingress in the policy type
+- which means only ingress traffic is isolated and all egress traffic is unaffected.
+- Meaning the pod is able to make any egress calls and they're not blocked.
+- So for an egress or ingress isolation to take place, note that you have to add them under the policy types as seen here.
+- Otherwise, there is no isolation.
+- Run the cube control create command to create the policy.
+
+![np-12](https://github.com/007chiragshah/Kubernetes/assets/131476637/b7a3769d-f155-4cdc-9522-1d3116c4e124)
+
+
+***
+# Storage
+
+- https://github.com/007chiragshah/Docker/wiki/Docker-Beginners#docker-storage
+
+
+***
+## Volumes
+- Before we head into persistent volumes let us start with volumes in Kubernetes.
+- Let us look at volumes in Docker first.
+- Docker containers are meant to be transient in nature, which means they are meant to last only for a short period of time.
+- They're called upon when required to process data and destroyed once finished.
+- The same is true for the data within the container.
+- The data is destroyed, along with the container.
+- To persist data processed by the containers, we attach a volume to the containers when they are created.
+- The data processed by the container is now placed in this volume, thereby retaining it permanently.
+- Even if the container is deleted, the data generated or processed by it remains.
+
+### Volume in Kubernetes
+- Just as in Docker, the pods created in Kubernetes are transient in nature. 
+- When a pod is created to process data, and then deleted, the data processed by it, gets deleted as well.
+- For this, we attach a volume to the pod.
+- The data generated by the pod is now stored in the volume, and even after the pod is deleted, the data remains.
+
+### How it works ?
+![vol1](https://github.com/007chiragshah/Kubernetes/assets/131476637/4367be1a-793e-4a6d-8222-49831c391607)
+
+- We have a single node Kubernetes cluster.
+- We create a simple pod that generates a random number between one and hundred, and writes that with file at slash O P T slash number dot out.
+- It then gets deleted along with the random number.
+- To retain the number generated by the pod,
+- we create a volume. And a volume needs a storage.
+- When you create a volume, you can choose to configure its storage in different ways.
+- We will look at the various options in a bit, but for now we will simply configure it to use a directory on the host.
+- In this case, I specify a path, forward slash data, on the host.
+- This way, any files created in the volume would be stored in the directory data on my node.
+- Once the volume is created, to access it from a container we mount the volume to a directory inside the container.
+- We use the volume mounts field in each container to mount the data volume to the directory, slash O P T within the container.
+- The random number will now be written to slash O P T mount inside the container, which happens to be on the data volume, which is in fact the data 
+  directory on the host.
+- When the pod gets deleted, the file with the random number still lives on the host.
+
+***
+## Persistent Volume
+![pv1](https://github.com/007chiragshah/Kubernetes/assets/131476637/cec7d204-872b-41c0-a058-2e3c72999d11)
+
+- In the last lecture, we learned about volumes.
+- Now we will discuss persistent volumes in Kubernetes.
+- When we created volumes in the previous section, we configured volumes within the pod definition file, so every configuration information required to 
+  configure storage for the volume goes within the pod definition file.
+- Now, when you have a large environment with a lot of users deploying a lot of pods, the users would have to configure storage every time for each pod.
+- Whatever storage solution is used, the users who deploys the pods would have to configure that on all pod definition files in his environment.
+- Every time there are changes to be made the user would have to make them on all of his pods.
+- Instead, you would like to manage storage more centrally.
+- You would like it to be configured in a way that an administrator can create a large pool of storage and then have users carve out pieces from it as 
+  required.
+- That is where persistent volumes can help us.
+- A persistent volume is a cluster-wide pool of storage volumes configured by an administrator to be used by users deploying applications on the cluster.
+- The users can now select storage from this pool using persistent volume claims.
+
+![pv3](https://github.com/007chiragshah/Kubernetes/assets/131476637/08376615-619b-465b-800d-942387dacfd5)
+
+- Let us now create a persistent volume.
+- We start with the base template and update the API version.
+- Set the kind to persistent volume and name it PV-Vol 1.
+- Under the spec section, specify the access modes.
+- Access mode defines how a volume should be mounted on the hosts, whether in a read-only mode or read/write mode, et cetera.
+- The supported values are ReadOnlyMany, ReadWriteOnce, or ReadWriteMany mode. Next is the capacity.
+- Specify the amount of storage to be reserved for this persistent volume, which is set to 1 GB here.
+- Next comes the volume type.
+- We will start with the hostPath option that uses storage from the node's local directory.
+- Remember, this option is not to be used in a production environment.
+- To create the volume, run Kube Control, create command, and to list the created volume, run the Kube Control, get persistent volume command.
+- Replace the host path option with one of the supported storage solutions as we saw in the previous lecture, like AWS Elastic Block Store, et cetera.
+
+***
+## Persistent Volume Claims
+![pvc1](https://github.com/007chiragshah/Kubernetes/assets/131476637/7348a7bf-c343-4fed-828b-e5f2146068ad)
+
+- on Persistent Volume Claims in Kubernetes.
+- In the previous lecture, we created a Persistent Volume.
+- Now, we will try to create a Persistent Volume Claim to make the storage available to a note.
+- Persistent Volumes and Persistent Volume Claims are two separate objects in the Kubernetes name space.
+- An administrator creates a set of persistent volumes, and a user creates persistent volume claims to use the storage.
+
+## Binding
+
+![pvc3](https://github.com/007chiragshah/Kubernetes/assets/131476637/56998781-29b2-4e86-93b4-3adec4f4726a)
+
+- Once the persistent volume claims are created,
+- Kubernetes binds the persistent volumes to claims based on the request and properties set on the volume.
+- Every Persistent Volume Claim is bound to a single Persistent Volume.
+- During the binding process, Kubernetes tries to find a Persistent Volume that has sufficient capacity, as requested by the claim.
+- And any other request properties such as, access modes, volume modes, storage class, et cetera.
+
+![pvc4](https://github.com/007chiragshah/Kubernetes/assets/131476637/e92eb1ef-0a1f-4f3f-b112-1cb1d40abbd6)
+
+- However, if there are multiple possible matches for a single claim, and you would like to specifically use a particular volume, you could still use 
+  labels and selectors to bind to the right volumes.
+- Finally, note that a smaller claim may get bound to a larger volume if all the other criteria matches, and there are no better options.
+- There is a one to one relationship between claims and volumes, so no other claims can utilize the remaining capacity in the volume.
+
+![pvc5](https://github.com/007chiragshah/Kubernetes/assets/131476637/c0286986-902c-496e-9e6b-323eba73ba3c)
+
+- If there are no volumes available, the persistent volume claim will remain in a pending state until newer volumes are made available to the cluster.
+- Once newer volumes are available, the claim would automatically be bound to the newly available volume.
+
+### Create PVC
+![pvc6](https://github.com/007chiragshah/Kubernetes/assets/131476637/566b4d2c-91ec-4958-be9a-ce8cc533b515)
+
+- Let us now create a persistent volume claim.
+- We start with a blank template.
+- Set the API version to V1 and kind to persistent volume claim.
+- We will name it, "My Claim", under specification.
+- Set the access modes to read, write once. And set resources to request a storage of 500 megabytes.
+- Create the claim using cube control, create command.
+- To view the created claim, run the cube control, get persistent volume claim command.
+- We see the claim in a pending state.
+
+![pvc7](https://github.com/007chiragshah/Kubernetes/assets/131476637/cc41b95d-6011-47d4-bd00-17b475942c1c)
+
+- When the claim is created, Kubernetes looks at the volume created previously.
+- The access modes match.
+- The capacity requested is 500 megabytes, but the volume is configured with one GB of storage.
+- Since there are no other volumes available, the Persistent Volume Claim is bound to the Persistent Volume.
+
+### View PVC
+![pvc8](https://github.com/007chiragshah/Kubernetes/assets/131476637/d049c58e-eed7-4efc-8014-4fefe71906c1)
+
+- When we run the get volumes command, again, we see the claim is bound to the Persistent Volume we created. Perfect.
+
+## Delete PVC
+![pvc9](https://github.com/007chiragshah/Kubernetes/assets/131476637/be8f478d-a777-40d4-9bf5-c8dc9eefffd0)
+
+- To delete a PVC, run the cube control, delete persistent volume claim command.
+- But what happens to the underlying persistent volume when the claim is deleted?
+- You can choose what is to happen to the volume.
+- By default, it is set to retain.
+- Meaning the persistent volume will remain until it is manually deleted by the administrator.
+- It is not available for reuse by any other claims. Or, it can be deleted automatically.
+- This way, as soon as the claim is deleted, the volume will be deleted as well.
+- Thus, freeing up storage on the end storage device.
+- Or, a third option is to recycle.
+- In this case, the data in the data volume will be scrubbed before making it available to other claims.
+
+***
+## Storage classes
+![sc1](https://github.com/007chiragshah/Kubernetes/assets/131476637/8a88c50c-1a8b-4350-8bb0-9ab3f0a75991)
+
+- In the previous lectures,
+- we discussed about how to create PVs, and then create PVCs to claim that storage, and then use the PVCs in the pod definition files as volumes.
+- In this case, we create a PVC from a Google Cloud persistent disk.
+- The problem here is that before this PV is created, you must have created the disk on Google Cloud.
+- Every time an application requires storage, you have to first manually provision the disk on Google Cloud, and then manually create a persistent volume 
+  definition file using the same name as that of the disk that you created.
+- That's called static provisioning volumes.
+
+![sc2](https://github.com/007chiragshah/Kubernetes/assets/131476637/0be6de0a-3208-4f62-b8be-a0584f7223e5)
+
+- It would've been nice if the volume gets provisioned automatically when the application requires it, and that's where storage classes come in.
+- With storage classes, you can define a provisioner, such as Google Storage, that can automatically provision storage on Google Cloud and attach that to 
+  pods when a claim is made.
+- That's called dynamic provisioning of volumes.
+- You do that by creating a storage class object with the API version set to storage.k8.io/v1, specify a name, and use provisioner as Kubernetes.io/gce- 
+  pd.
+
+
+![sc3](https://github.com/007chiragshah/Kubernetes/assets/131476637/b08c335d-7752-4a2d-b1b2-60c0f542393c)
+
+- So going back to our original state where we have a pod using a PVC for its storage, and the PVC is bound to a PV, we now have a storage class, so we 
+  no longer need the PV definition, because the PV and any associated storage is going to be created automatically when the storage class is created.
+- For the PVC to use the storage class we defined, we specify the storage class name in the PVC definition.
+- That's how the PVC knows which storage class to use.
+- Next time a PVC is created, the storage class associated with it uses the defined provisioner to provision a new disk with the required size on GCP, 
+  and then creates a persistent volume, and then binds the PVC to that volume.
+- So remember that it still creates a PV, it's just that you don't have to manually create PV anymore.
+- It's created automatically by the storage class.
+
+### Storage Classes
+![sc5](https://github.com/007chiragshah/Kubernetes/assets/131476637/309b876d-25a6-4739-8bf9-45c03dece402)
+
+- We used the GCE provisioner to create a volume on GCP.
+- There are many other provisioners as well,such as, for AWS EBS, Azure File, Azure Disk, CephFS, Portworx, ScaleIO, and so on.
+- With each of these provisioners, you can pass in additional parameters, such as the type of disk to provision, the replication type, et cetera. 
+- These parameters are very specific to the provisioner that you are using.
+- For Google Persistent Disk, you can specify the type, which could be standard, or SSD.
+- You can specify the replication mode, which could be none, or regional PD.
+
+![sc4](https://github.com/007chiragshah/Kubernetes/assets/131476637/54d5f7de-86a2-450d-939a-f994c2a2eef9)
+
+- So you see, you can create different storage classes, each using different types of disks.
+- For example, a silver storage class with the standard disks, a gold class with SSD drives, and a platinum class with SSD drives and replication.
+- And that's why it's called storage class.
+- You can create different classes of service.
+- Next time you create a PVC, you can simply specify the class of storage you need for your volumes.
+
+***
+

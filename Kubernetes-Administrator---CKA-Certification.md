@@ -4466,5 +4466,444 @@
 - This is this way for security reasons.
 - For example, if you had Eth0 connected to your private network, and Eth1 to a public network, we don't want anyone from the public network to easily 
   send messages to the private networ unless you explicitly allow that.
+
+![ln-8](https://github.com/007chiragshah/Kubernetes/assets/131476637/eaca4682-34b6-49cd-8fe5-6c657f4ad791)
+
 - But in this case, since we know that both are private networks and it is safe to enable communication between them, we can allow host B to forward 
   packets from one network to the other.
+- Whether a host can forward packets between interfaces is governed by a setting in this system at file proc sys net IPv4 IP_forward.
+- By default, the value in this file is set to zero, meaning no forward.
+- Set this to one and you should see the pings go through.
+- Now, remember, simply setting this value does not persist the changes across reboots.
+- For that, you must modify the same value in the etc/sys/control.conf file.
+
+![ln-7](https://github.com/007chiragshah/Kubernetes/assets/131476637/aede038d-9295-4225-974b-9f97bd9cadfd)
+
+- So let's take away some key commands from this lecture.
+- This will be handy in the upcoming lectures.
+- IP link is to list an modify interfaces on the host.
+- IP addr command is to see the IP addresses assigned to those interfaces.
+- IP addr add command is used to set IP addresses on the interfaces.
+- Now, remember, changes made using these commands are only valid till a restart.
+- If you want to persist these changes, you must set them in the etc/network/interfaces file.
+- IP route or simply the route command is used to view the routing table.
+- And IP route add command is used to add entries into the routing table.
+- And finally, remember, the command to check if IP forwarding is enabled on a host, if you're working with a host configured as a router.
+
+***
+## DNS
+![dns-1](https://github.com/007chiragshah/Kubernetes/assets/131476637/0876999f-bb2d-417e-a420-355e85adfbfc)
+
+- We have two computers, A and B, both part of the same network, and they've been assigned with IP addresses 192.168.1.10, and 1.11.
+- You're able to ping one computer from the other using the other computer's IP address. You know that system B has database services on them.
+- So instead of having to remember the IP address of system B, you decide to give it a name db.
+- Going forward, you would like to ping system B using the name db instead of its IP address.
+- If you try to ping db now, you would see that host A is unaware of a host named db.
+
+![dns-2](https://github.com/007chiragshah/Kubernetes/assets/131476637/b144b6c6-54f6-4f03-beaf-4e279eb4532f)
+
+- So how do you fix that?
+- Basically, you wanna tell system A that system B at IP address 192.168.1.11 has a name db.
+- You wanna tell system A that when I say db, I mean the IP 192.168.1.11.
+- You can do that by adding an entry into the /etc/hosts file on system A.
+- Mention the IP address and the name you want your host to see system B has.
+- We told system A that the IP at 192.168.1.11 is a host named db.
+- Pings to db now gets sent to the correct IP and are successful.
+- Now there is an important point to note here.
+- We told system A that the IP at 192.168.1.11 is a host named db.
+- Host A takes that for granted.
+- Whatever we put in the /etc/hosts file is the source of truth for host A, but that may not be the truth.
+- Host A does not check to make sure if system B's actual name is db.
+- For instance, running a host name command on system B reveals that it is named host-2, but host A doesn't care.
+- It goes by what's in the host file.
+
+![dns-3](https://github.com/007chiragshah/Kubernetes/assets/131476637/e982725f-be40-4397-9f11-938f7d3d4206)
+
+- You can even fool system A to believing that system B is Google.
+- Just add an entry into the host file with an IP mapping to www.google.com.
+- Then ping Google and you will get a response from system B.
+- So we have two names pointing to the same system, one as db and another as Google And we can use either names to reach system B.
+
+![dns-4](https://github.com/007chiragshah/Kubernetes/assets/131476637/cd192f18-0269-4f1f-a432-1892908245d5)
+
+- You can have as many names as you want for as many servers as you want in the /etc/hosts file.
+- Every time we reference another host by its name
+- from host A through a ping command or SSH command, or through any of the applications or tools within this system, it looks into its /etc/hosts file to 
+  find out the IP address of that host.
+- Translating hostname to IP address this way is known as name resolution.
+
+![dns-5](https://github.com/007chiragshah/Kubernetes/assets/131476637/c1733d2c-b8ec-4b9b-9f22-d6e347b0b12c)
+
+- Within a small network of few systems, you can easily get away with the entries in the /etc/hosts file.
+- On each system, I specify which are the other systems in the environment, and that's how it was done in the past.
+
+![dns-6](https://github.com/007chiragshah/Kubernetes/assets/131476637/d01d1226-b755-46a3-a878-d05851963ba7)
+
+- Until the environment grew and these files got filled with too many entries, and managing these became too hard.
+- If one of the servers IP changed, you would need to modify the entries in all of these hosts, and that's where we decided to move all these entries 
+  into a single server who will manage it centrally.
+
+![dns-7](https://github.com/007chiragshah/Kubernetes/assets/131476637/b024e29d-831c-4a9e-b021-52bf681f1a77)
+
+- We call that our DNS server.
+- And then we point all hosts to look up that server if they need to resolve a host name to an IP addres instead of its own /etc/hosts files.
+- So how do we do that? How do we point our host to a DNS server?
+- Our DNS server has the IP 192.168.1.100.
+- Every host has a DNS resolution configuration file at /etc/resolv.conf.
+- You add an entry into it specifying the address of the DNS server.
+- We say nameserver and point it to 192.168.1.100, and that should be it.
+- Once this is configured on all of your hosts, every time a host comes up across a host name that it does not know about, it looks it up from the DNS 
+  server.
+
+![dns-8](https://github.com/007chiragshah/Kubernetes/assets/131476637/9d2afdfb-0386-4242-b8c2-8f359b36296c)
+
+- If the IP of any of the host was to change, simply update the DNS server and all hosts should resolve the new IP address going forward.
+- You no longer need any entries in the /etc/hosts file in any of the hosts, but that does not mean you can't have entries in host file.
+- You still can, for example, say you were to provision a test server for your own needs.
+- You don't think others would need to resolve the server by its name, so it may not be added to the DNS server.
+- In that case, you can add an entry into your host /etc/hosts file to resolve this server.
+- You can now resolve the server.
+- However, no other system will be able to do that.
+- So a system is able to use host name to IP mapping from the /etc/hosts file locally as well as from a remote DNS server.
+
+![dns-9](https://github.com/007chiragshah/Kubernetes/assets/131476637/ab51883e-fe7d-423f-93b9-da64bacd27c4)
+
+- What if you have an entry in both places, one in your /etc/hosts file and another in DNS?
+- I have an entry in my local file set to 192.168.1.115, and someone added an entry for the same host to 192.168.1.116 on the server.
+- In that case, the host first looks in the local /etc/hosts file and then looks at the name server.
+- So if it finds the entry in the local /etc/hosts file, it uses that.
+- If not, it looks for that host in the DNS server.
+- But that order can be changed.
+- The order is defined by an entry in the file /etc/nsswitch.conf.
+- The line with the hosts entry, as you can see, the order is first files, and then followed by dns.
+- Files refers to /etc/hosts file and dns refers to the DNS server.
+- So for every host name, the host first looks into the /etc/hosts file, and if it cannot find it there, it then looks at the DNS server.
+- This order can be modified by editing this entry in the file.
+- As per this order, our host would resolve the test server to 192.168.1.115.
+
+![dns-10](https://github.com/007chiragshah/Kubernetes/assets/131476637/cf67333e-c41b-4d72-be5a-c877da0e25f9)
+
+- What if you try to ping a server that is not in either list?
+- For example, I try and ping www.facebook.com.
+- I don't have facebook.com in my etc host file and I don't have it in my DNS server, either.
+- So in that case, it will fail.
+- You can add another entry into your (indistinct) resolv.conf file to point to a name server that knows Facebook.
+- For example, 8.8.8.8 is a common well-known public name server available on the internet hosted by Google that knows about all websites on the 
+  internet.
+- You can have multiple name servers like this configured on your host, but then you'll have to configure that on all your hosts in the network.
+- You already have a name server within your network configured on all the hosts.
+- So in that case, you can configure the DNS server itself to forward any unknown host names to the public name server on the internet.
+- You should not be able to ping external sites such as facebook.com.
+- Until now, we have been just trying to read systems with their names like web, db, nfs, et cetera.
+- But we just tried to ping Facebook at www.facebook.com.
+
+### Domain Names
+![dns-11](https://github.com/007chiragshah/Kubernetes/assets/131476637/27784bfd-2b95-407f-8dfd-66a7d27e446e)
+
+- What is this name? With a www and .com at the end, it's called a domain name.
+- And it is how IPs translate to names that we can remember on the public internet,
+- just like how we did for our hosts.
+- Now, the reason they're in this format separated by dots is to group like things together.
+- The last portion of the domain name, the .coms, the .nets, .edu, .org, et cetera, are the top level domains.
+- They represent the intent of the website, .com for commercial or general purpose, .net for network, .edu for educational organizations, and .org for 
+  non-profit organizations.
+
+![dns-12](https://github.com/007chiragshah/Kubernetes/assets/131476637/81aedf2a-928f-4390-919b-20f87896917f)
+
+- Let's look at one in particular.
+- In Google's case, the . is the root. That's where everything starts. .com is a top level domain.
+- google is the domain name assigned to Google, and www is a subdomain.
+- The subdomains help in further grouping things together under Google.
+- For example, Google's map service is available at maps.google.com.
+- So maps is a subdomain.
+- Google's storage service is available at drive.google.com.
+- Mobile apps are available at apps.google.com.
+- Google's email service are available at mail.google.com.
+- You can further divide each of these into as many subdomains based on your needs.
+- So you begin to see a tree structure forming.
+
+![dns-13](https://github.com/007chiragshah/Kubernetes/assets/131476637/6e7b8f4a-b068-4373-ad67-26be4df47d67)
+
+- When you try to reach any of these domain names, say apps.google.com, from within your organization, your request first hits your organization's 
+  internal DNS server.
+- It doesn't know who apps or google is, so it forwards your request to the internet.
+- On the internet, the IP address of the server serving apps.google.com may be resolved with the help of multiple DNS servers.
+- A root DNS server looks at your request and points you to a DNS server serving .coms.
+- A .com DNS server looks at your request and forwards you to Google.
+- And Google's DNS server provides you the IP of the server serving the apps applications.
+- In order to speed up all future results, your organization's DNS server may choose to cache this IP for a period of time, typically few seconds up to 
+  few minutes.
+- That way, it doesn't have to go through the whole process again each time.
+- So that was out in the public.
+
+![dns-14](https://github.com/007chiragshah/Kubernetes/assets/131476637/c335a181-a34a-49a3-9be3-8485f5398851)
+
+- What about your organization? Your organization can have a similar structure, too.
+- For example, your organization could be called as mycompany.com and have multiple subdomains for each purpose.
+- The www for external facing website, mail.mycompany.com for accessing your organization's mail, drive for accessing storage, pay.company.com for 
+  accessing the payroll application, hr for accessing HR application, et cetera.
+- All of these are configured in your organization's internal DNS server.
+
+### Search Domains
+![dns-15](https://github.com/007chiragshah/Kubernetes/assets/131476637/9ead5f10-5fd4-47c1-a4f4-a569176ea601)
+
+- The reason we discussed all of this is to understand another entry in the /etc/resolv.conf file.
+- Remember, this is the file where we configure the DNS server to be used for our host. 
+- With that, we were able to resolve servers in your organization with just their names like web.
+- We have now introduced more standard domain names like web.mycompany.com, or db.mycompany.com, et cetera.
+- Now, when you ping web, you can no longer get a response.
+- Of course, this is because we are trying to ping web, but there is no record by the name web on my DNS server.
+- Instead, it is web.mycompany.com.
+- So you have to use web.mycompany.com.
+- Now I can understand if someone outside our company wants to access our web server, he would have to use web.mycompany.com, but within our company, 
+  your own company,
+- you want to simply address the web server by its first name web, just like how you address other members in your family
+- simply by their first names, which is not the case when someone outside your family addresses them using their full names.
+- So what do you do to configure web to resolve my web.mycompany.com?
+- You want to say, when I say web, I mean web.mycompany.com.
+- For that, you make an entry into your host's /etc/resolv.conf file called search and specify the domain name you want to append.
+- Next time you try to ping web, you will see it actually tries web.mycompany.com.
+- Now, your host is intelligent enough to exclude the search domain if you specified a domain in your query like this.
+- You may also provide additional search domains like this.
+- So it would mean when I say web,I mean web.mycompany.com, or web.prod.mycompany.com.
+- So your host will try searching all of these domain name when you look for a host name.
+
+![dns-16](https://github.com/007chiragshah/Kubernetes/assets/131476637/e158e125-e0f3-4420-9469-dff5ce1a6888)
+
+- Finally, a word about record types.
+- So how are the records stored in the DNS server?
+- We know that it stores IP to host names.
+- That's known as A records. Storing IPv6 to host names is known as AAAA records.
+- Mapping one name to another name is called CNAME records.
+- For example, you may have multiple aliases for the same application, like a food delivery service may also be reached at eat or hungry.
+- That's where a CNAME record is used. Name to name mapping.
+- There are many more, but that's all we're going to look at for now.
+- Now, ping may not always be the right tool to test DNS resolution.
+- There are a few other tools as well, such as nslookup.
+- You can use nslookup to query a host name from a DNS server.
+- But remember, nslookup does not consider the entries in the local etc host file.
+- So if you add an entry into the local etc host file for your web application, and if you try to do an nslookup for that web application, it is not 
+  going to find it.
+- The entry for your web application has to be present in your DNS server. nslookup only queries the DNS server.
+- The same goes with dig., dig is another useful tool to test DNS name resolution.
+- It returns more details in a similar form as is stored on the server.
+- In the upcoming practice exercises section, you will practice viewing, configuring, and troubleshooting DNS in a lab environment on actual systems 
+  through some fun and challenging exercises.
+
+***
+## Network NameSpaces
+![np1](https://github.com/007chiragshah/Kubernetes/assets/131476637/f2669d5b-195a-403f-b4f0-e7eb324c0aac)
+
+- In this video, we get introduced to network namespaces in Linux.
+- Network namespaces are used by containers like Docker to implement network isolation.
+- We'll start with a simple host.
+- As we know already, containers are separated from the underlying host using namespaces.
+- So what are namespaces?
+- If your host was your house, then namespaces are the rooms within the house that you assign to each of your children.
+- The room helps in providing privacy to each child.
+- Each child can only see what's within his or her room, they cannot see what happens outside their room.
+- As far as they're concerned, they're the only person living in the house.
+- However, as a parent, you have visibility into all the rooms in the house, as well as other areas of the house.
+- If you wish, you can establish connectivity between two rooms in the house.
+
+
+![np2](https://github.com/007chiragshah/Kubernetes/assets/131476637/97c670ea-33cf-4d10-82a3-8ab11a9b4d83)
+
+- When you create a container, you wanna make sure that it is isolated, that it does not see any other processes on the host, or any other containers.
+- So we create a special room for it on our host using a namespace.
+- As far as the container is concerned, it only sees the processes run by it, and thinks that it is on its own host.
+- The underlying host, however, has visibility into all of the processes, including those running inside the containers. 
+- This can be seen when you list the processes from within the container.
+- You see a single process with a process ID of 1.
+- When you list the same processes as a root user from the underlying host, you see all the other processes, along with the process running inside the 
+  container, this time with a different process ID.
+- It's the same process running with different process IDs inside and outside the container.
+- That's how namespaces work.
+
+### Network Namespace
+![np3](https://github.com/007chiragshah/Kubernetes/assets/131476637/89f8b1ec-657a-47d1-9eba-5e6916322f72)
+
+- When it comes to networking, our host has its own interfaces that connect to the local area network.
+- Our host has its own routing and ARP tables with information about rest of the network.
+- We want to seal all of those details from the container.
+- When the container is created, we create a network namespace for it, that way it has no visibility to any network-related information on the host. 
+  Within its namespace, the container can have its own virtual interfaces, routing, and ARP tables.
+- The container has its own interface.
+
+### Create Network Namespace
+![np4](https://github.com/007chiragshah/Kubernetes/assets/131476637/24d34ecb-fb97-4b70-8696-17811ab17193)
+
+- To create a new network namespace on a Linux host run the 'ip netns add' command.
+- In this case, we create two network namespaces.
+- To list the network namespaces, run the ip netns command.
+- To list the interfaces on my host, I run the ip link command.
+- I see that my host has the loopback interface and the 80 interface.
+
+![np5](https://github.com/007chiragshah/Kubernetes/assets/131476637/b8be4400-615c-4d03-8abb-7721c89f45ef)
+
+- Now, how do we view the same within the network namespace that we created?
+- How do we run the same command within the red or blue namespace? Prefix the command with the command ip netns exec, followed by the namespace name, 
+  which is red.
+- Now, the ip link command will be executed inside the red namespace.
+- Another way to do it is to add the -n option to the original ip link command.
+- Both of these are the same.
+- The second one is simpler, but remember this only works if you intend to run the ip command inside the namespace.
+- As you can see, it only lists the loopback interface, you cannot see the eth0 interface on the host.
+- So with namespaces, we have successfully prevented the container from seeing the host interface.
+- The same is true with the ARP table.
+- If you run the ARP command on the host, you see a list of entries, but if you run it inside the container 'ip netns exec red arp', you see no entries.
+- And the same for routing table 'ip netns exec red route'.
+
+### Establish Connectivity
+![np6](https://github.com/007chiragshah/Kubernetes/assets/131476637/14154c04-3642-4e66-8f3e-ec556e24d9c0)
+
+- Let's first look at establishing connectivity between the namespaces themselves.
+- Just like how we would connecttwo physical machines together using a cable to an internet interface on each machine, you can connect two namespaces 
+  together using a virtual ethernet pair, or a virtual cable.
+- It's often referred to as a pipe, but I like to call it a virtual cable with two interfaces on either ends.
+- To create the cable, run the ip link at command with a type set to v8  and specify the two ends v8 red and v8 blue.
+- The next step is to attach each interface to the appropriate namespace.
+- Use the command ip link set v8 red netns red to do that.
+- Similarly, attach the blue interface to the blue namespace.
+- We can then assign ip addresses to each of these namespaces.
+- We will use the usual ip addr command to assign the ip address, but within each namespace.
+- We will assign the red namespace an ip , 192.168.15.1.
+- We then assigned the blue namespace an ip , 192.168.15.2.
+- We then bring up the interface using the ip link setup command for each device within the respective namespaces.
+- The links are up and the namespaces can now reach each other.
+- Try a ping from the red namespace to reach the IP of the blue.
+
+![np7](https://github.com/007chiragshah/Kubernetes/assets/131476637/d1471fc6-8fc7-48a0-80b6-421568ae97d9)
+
+- If you look at the ARP table on the red namespace,
+- you see it's identified its blue neighbor at 192.168.15.2 with a mac address.
+- Similarly, if you list the ARP table on the blue namespace, you see it's identified its red neighbor.
+- If you compare this with the ARP table of the host, you see that the host ARP table has no idea about these new namespaces we have created, and no idea 
+  about the interfaces we created in them.
+
+### Linux Bridge
+![np8](https://github.com/007chiragshah/Kubernetes/assets/131476637/33ef6fbf-9f3b-4554-a87d-6c7d1a942ac8)
+
+- But how do you create a virtual switch within a host?
+- There are multiple solutions available, such as the native solution, called as Linux bridge, and the open V switch, etc.
+- In this example, we will use the Linux bridge option.
+- To create an internal bridge network, we add a new interface to the host using the ip link add command with the type set to bridge. We will name is 
+  Vnet0.
+- As far as our host is concerned, it is just another interface, just like the 80 interface.
+- It appears in the output of the ip link command along with the other interfaces.
+- It's currently down, so you need to turn it up.
+- Use ip link setup command to bring it up.
+- Now, for the namespaces, this interface is like a switch that it can connect to.
+- So think of it as an interface for the host and a switch for the namespaces.
+- So the next step is to connect the namespaces to this new virtual network switch.
+
+![np9](https://github.com/007chiragshah/Kubernetes/assets/131476637/ae01b664-04b7-4805-b351-5ccdca6ae1c7)
+
+- Now, we will be connecting all namespaces to the bridge network.
+- So we need new cables for that purpose.
+- This cable doesn't make sense anymore so we will get rid of it.
+- Use the ip link delete command to delete the cable.
+- When you delete the link with one end the other end gets deleted automatically since they are a pair.
+- Let us now create new cables to connect the namespaces to the bridge.
+- Run the ip link add command and create a pair with v8 red on one end, like before, but this time the other end will be named.
+- Vth red VR as it connects to the bridge network.
+- This naming convention will help us easily identify the interfaces that associate to the red namespace.
+- Similarly, create a cable to connect the blue namespace to the bridge network.
+- Now that we have the cables ready, it's time to get them connected to the namespaces.
+
+![np10](https://github.com/007chiragshah/Kubernetes/assets/131476637/e019c40e-c398-43b1-99c8-b1470557fac9)
+
+- To attach one end of this, of the interface, to the red namespace, run the ip link set v8 red netns red command.
+- To attach the other end to the bridge network, run the ip link set command on the v8 red VR end and specify the master for it. As the VNET zero 
+  network.
+- Follow the same procedure to attach the blue cable to the blue namespace and the bridge network.
+- Let us now set ip addresses for these links and turn them up.
+- We will use the same ip addresses that we used before 192.168.15.1, and 192.168.15.2. And finally turn the devices up.
+- The containers can now reach each other over the network.
+- So we follow the same procedure to connect the remaining two namespaces to the same network.
+
+![np11](https://github.com/007chiragshah/Kubernetes/assets/131476637/81e3fee1-0d1e-4ccb-8339-986f094daec5)
+
+- We now have all four namespaces connected to our internal bridge network and they can all communicate with each other.
+- They have all ip addresses. 192.168.15.1, 2, 3, and 4.
+- And remember, we assigned our host the IP 192.168.1.2 from my host.
+- What if I tried to reach one of these interfaces in these namespaces? Will it work? No.
+- My host is on one network and the namespaces are on another.
+- But what if I really want to establish connectivity between my host and these namespaces?
+- Remember we said that the virt switch is actually a network interface for the host.
+- So we do have an interface on the 192.168.15 network on our host.
+- Since this just another interface all we need to do is assign an ip address to it so we can reach the namespaces through it.
+- Run the ip addr command to set the IP 192.168.15.5 to this interface.
+- We can now ping the red namespace from our local host.
+
+![np12](https://github.com/007chiragshah/Kubernetes/assets/131476637/635d29b2-bad7-492a-ae0c-1ba694b48c75)
+
+- Now remember, this entire network is still private and restricted within the host.
+- From within the namespaces, you can't reach the outside world nor can anyone from the outside world reach the services or applications hosted inside.
+- The only door to the outside world is the ethernet port on the host.
+- So how do we configure this bridge to reach the line network through the ethernet port?
+- Say there is another host attached to our line network with the address 192.168.1.3.
+- How can I reach this host from within my namespaces? What happens if I try to ping this host from my namespace?
+- The blue namespace sees that I'm trying to reach a network at 192.168.1, which is different from my current network of 192.168.15.
+- So it looks at its routing table to see how to find that network.
+- The routing table has no information about other network.
+- So it comes back saying that the network is unreachable.
+- So we need to add an entry into the routing table to provide a gateway or door to the outside world.
+- So how do we find that gateway?
+- A door or a gateway, as we discussed before, is a system on the local network that connects to the other network.
+- So what is a system that has one interface on the network local to the blue namespace which is the 192.168.15 network and is also connected to the 
+  outside LAN network?
+
+![np13](https://github.com/007chiragshah/Kubernetes/assets/131476637/5e59817d-e297-4741-8007-91a921d57048)
+
+- Here's a logical view.
+- It's the local host that have all these namespaces on so you can ping the namespaces.
+- Remember, our local host has an interface to attach the private network so you can ping the namespaces.
+- So our local host is the gateway that connects the two networks together.
+- We can now add a row entry in the blue namespace to say route all traffic to the 192.168.1 network through the gateway at 192.168.15.5.
+- Now remember, our host has two ip addresses; one on the bridge network at 1925.168.15.5 and another on the external network at 192.168.1.2.
+- Can you use any in the route?
+- No, because the blue namespace can only reach the gateway in its local network at 192.168.15.5.
+- The default gateway should be reachable from your namespace when you add it to your route.
+- When you try to ping now, you no longer get the network unreachable message, but you still don't get any response back from the ping.
+- What might be the problem?
+- We talked about a similar situation in one of our earlier lectures where, from our home network, we tried to reach the external internet through our 
+  router.
+- Our home network has our internal private ip addresses that the destination network don't know about so they cannot reach back.
+
+![np15](https://github.com/007chiragshah/Kubernetes/assets/131476637/79a1bfba-811b-4733-a1af-b68b35690a58)
+
+- For this, we need NAT enable on our host acting as a gateway here so that it can send the message to the LAN in its own name with its own address.
+- So how do we add NAT functionality to our host?
+- You should do that using IP tables.
+- Add a new rule in the NAT IP table in the post routing chain to masquerade or replace the from address on all packets coming from the source network. 
+  192.168.15.0 with its own ip address.
+- That way, anyone receiving these packets outside the network will think that they're coming from the host and not from within the namespaces.
+- When we try to ping now, we see that we are able to reach the outside world.
+- Finally, say the LAN is connected to the internet.
+
+![np16](https://github.com/007chiragshah/Kubernetes/assets/131476637/be9849af-5d1d-4fae-91bd-42f78e5de771)
+
+- We want the namespaces to reach the internet.
+- So we try to ping a server on the internet at 8.8.8.8 from the blue namespace.
+- We receive a similar message that the network is unreachable. By now we know why that is.
+- We look at the routing table and see that we have routes to the network, 192.168.1, but not to anything else.
+- Since these namespaces can reach any network our host can reach, we can simply say that, to reach any external network, talk to our host.
+- So we add a default gateway specifying our host.
+- We should now be able to reach the outside world from within these namespaces.
+
+![np17](https://github.com/007chiragshah/Kubernetes/assets/131476637/fb49a0af-017f-4cc1-b1b9-7e9c47082589)
+
+- Now, what about connectivity from the outside world to inside the namespaces?
+- Say for example, the blue namespace hosts a web application on Port 80.
+- As of now, the namespaces are on an internal private network and no one from the outside world knows about them.
+- You can only access these from the host itself.
+- If you try to ping the private IP of the namespace from another host on another network, you will see that it's not reachable, obviously, because that 
+  host doesn't know about this private network.
+- In order to make that communication possible you have two options.
+- The two options that we saw in the previous lecture on that.
+- The first is to give away the identity of the private network to the second host.
+- So we basically add an IP route entry to the second host telling the host that the network 192.168.15 can be reached through the host at 192.168.1.2.
+- But we don't want to do that.
+- The other option is to add a port forwarding role using IP tables to say any traffic coming to Port 80 on the local host is to be forwarded to port 80 
+  on the IP assigned to the blue namespace.

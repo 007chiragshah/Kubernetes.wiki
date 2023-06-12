@@ -4985,4 +4985,109 @@
 - When Kubernetes creates Docker containers, it creates them on the non-network. 
 - It then invokes the configured CNI plugins who take care of the rest of the configuration.
 
+***
+## Cluster Networking
+![cn1](https://github.com/007chiragshah/Kubernetes/assets/131476637/e4f3fe5a-f338-4516-80d7-d5514746cd8f)
+
+- In this lecture, we look at the networking configurations required on the master and worker nodes in a Kubernetes cluster.
+- The Kubernetes cluster consists of master and worker nodes.
+- Each node must have at least one interface connected to a network.
+- Each interface must have an address configured.
+- The hosts must have a unique host name set, as well as a unique MAC address.
+- You should notice, especially if you created the VMs by cloning from existing ones.
+
+![cn2](https://github.com/007chiragshah/Kubernetes/assets/131476637/18cb3816-ec0a-4986-bd34-1f9afb414542)
+
+- There are some ports that needs to be opened as well.
+- These are used by the various components in the control plane.
+- The master should accept connections on 6443 for the API server.
+- The worker nodes, kubectl tool, external users, and all other control plane components access the Kube API server via this port.
+- The Kubelets on the master and worker nodes listen on port 10250.
+- Yes, in case we didn't discuss this, the kubelets can be present on the master node as well.
+- The kube-scheduler requires port 10251 to be open. 
+- The kube-controller-manager requires port 10252 to be open.
+- The worker nodes expose services for external access on ports 30000 to 32767, so these should be open as well.
+- Finally, the etcd server listens on port 2379.
+- These are used by the various components in the control plane.
+- The master should accept connections on 6443 for the API server.
+
+![cn3](https://github.com/007chiragshah/Kubernetes/assets/131476637/21740dc3-0471-4113-b5c0-230c84efa7d8)
+
+- If you have multiple master nodes, all of these ports need to be open on those as well.
+- And you also need an additional port 2380 open so the etcd clients can communicate with each other.
+
+![cn4](https://github.com/007chiragshah/Kubernetes/assets/131476637/5fc7c2ae-8d4c-458f-bae3-858589420bc6)
+
+- The list of ports to be opened are also available in the Kubernetes documentation page.
+- So consider these when you set up networking for your nodes in your firewalls or IP table rules or network security group in a cloud environment, such 
+  as GCP or Azure or AWS.
+- And if things are not working, this is one place to look for while you're investigating.
+
+***
+## Pod Networking
+![pn1](https://github.com/007chiragshah/Kubernetes/assets/131476637/51f38973-7861-4762-a72c-9e065208bc31)
+
+- In this lecture we discuss about Pod networking in Kubernetes.
+- So far, we have set up several Kubernetes master and worker nodes, and configured networking between them
+- so they're all on a network that can reach each other.
+- We also made sure the firewall and network security groups are configured correctly, to allow for the Kubernetes control plane components to reach each 
+  other.
+- Assume that we have also set up all the Kubernetes control plane components,
+- such as the kube-apiserver, the etcd servers, kubelets, et cetera, and we are finally ready to deploy our applications.
+- But before we can do that, there's something that we must address.
+- We talked about the network that connects the nodes together, but there's also another layer of networking that is crucial to the clusters functioning, 
+  and that is the networking at the Pod layer.
+- Our Kubernetes cluster is soon going to have a large number of Pods and services running on it.
+- How are the Pods addressed? How do they communicate with each other?
+- How do you access the services running on these Pods internally from within the cluster, as well as externally from outside the cluster?
+- These are challenges that Kubernetes expects you to solve.
+- As of today, Kubernetes does not come with a built-in solution for this.
+- It expects you to implement a networking solution that solves these challenges.
+- However, Kubernetes have laid out clearly the requirements for Pod networking.
+
+### Networking Model
+![pn2](https://github.com/007chiragshah/Kubernetes/assets/131476637/8c08de5d-8f83-418d-9b8e-a26c559217e2)
+
+- Let's take a look at what they are.
+- Kubernetes expects every Pod to get its own unique IP address, and that every Pod should be able to reach every other Pod within the same node using 
+  that IP address.
+- And every Pod should be able to reach every other Pod on other nodes as well, using the same IP address.
+- It doesn't care what IP address that is and what range or subnet it belongs to.
+- As long as you can implement a solution that takes care of automatically assigning IP addresses and establish connectivity between the Pods in a node 
+  as well as parts on different nodes, you're good, without having to configure any net rules.
+- So how do you implement a model that solves these requirements?
+- Now, there are many networking solutions available out there that does these, but we've already learned about networking concepts, routing, IP address 
+  management, namespaces, and CNI.
+
+![pn3](https://github.com/007chiragshah/Kubernetes/assets/131476637/fff8e502-e34e-4699-9ad5-0fa8b77b9f5c)
+
+- So let's try to use that knowledge to solve this problem by ourselves first.
+- This will help in understanding how other solutions work.
+- I know there is a bit of repetition, but I'm trying to relate the same concept and approach all the way from plain network namespaces on Linux, all the 
+  way to Kubernetes.
+
+### Network Creations
+![pn4](https://github.com/007chiragshah/Kubernetes/assets/131476637/cb2e2841-0db1-40d5-985a-9530c1530040)
+
+- So we have a three node cluster.
+- It doesn't matter which one is master or worker.
+- They all run Pods, either for management or workload purposes.
+- As far as networking is concerned, we're going to consider all of them as the same.
+- So first, let's plan what we are going to do.
+- The nodes are part of an external network, and has IP addresses in the 192.168.1. series.
+- Node one is assigned 11, node two is 12, and node three is 13.
+- Next step, when containers are created,
+- Kubernetes creates network namespaces for them.
+- To enable communication between them, we attach these namespaces to a network. But what network?
+- We've learned about bridge networks that can be created within nodes to attach namespaces.
+- So we create a bridge network on each node and bring them up with command 'ip link set dev v-net- up'.
+
+![pn5](https://github.com/007chiragshah/Kubernetes/assets/131476637/b69962c8-61de-4c83-aa7c-6fc791d81f42)
+
+- It's time to assign an IP address to the bridge interfaces, or networks.
+- But what IP address? We decide that each bridge network will be on its own subnet.
+- Choose any private address range, say, 10.244.1, 10.244.1, and 10.244.3.
+- Next, we set the IP address for the bridge interface.
+- So we have built our base.
+- The remaining steps are to be performed for each container, and every time a new container is created.
 

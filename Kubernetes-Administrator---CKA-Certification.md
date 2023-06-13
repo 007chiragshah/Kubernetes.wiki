@@ -5091,3 +5091,242 @@
 - So we have built our base.
 - The remaining steps are to be performed for each container, and every time a new container is created.
 
+![pn6](https://github.com/007chiragshah/Kubernetes/assets/131476637/ec40c4f7-db2d-4ac7-a4b9-5efc7c983bcc)
+
+- So we write a script for it.
+- Now, you don't have to know any kind of complicated scripting.
+- It's just a file that has all commands we will be using, and we can run this multiple times for each container going forward.
+- To attach a container to the network we need a pipe, or virtual network cable.
+- We create that using the ip link add command.
+- Don't focus on the options, as they are similar to what we saw in our previous lectures.
+- Assume that they vary depending on the inputs.
+- We then attach one end to the container, and another end to the bridge using the ip link set command.
+- We then assign IP address using the ip addr command and add a route to the default gateway. But what IP do we add?
+- We either manage that ourselves or store that information in some kind of database.
+- For now, we will assume it is 10.244.1.2, which is a free IP in the subnet.
+- We discuss about IP address management in detail in one of the upcoming lectures.
+- Finally, we bring up the interface.
+- We then run the same script, this time for the second container with its information, and gets the container connected to the network.
+- The two containers can now communicate with each other.
+- We copy the script to the other nodes and run the script on them to assign IP address and connect those containers to their own internal networks.
+- So we have solved the first part of the challenge.
+- The Pods all get their own unique IP address, and are able to communicate with each other on their own nodes.
+
+![pn7](https://github.com/007chiragshah/Kubernetes/assets/131476637/523aa2bd-c3d4-4668-a7c3-a561bdbe4ca1)
+
+- The next part is to enable them to reach other Pods on other nodes.
+- Say for example, the Pod at 10.244.1.2, or node one, wants to ping Pod 10.244.2.2, or node two.
+- As of now, the first has no idea where the address 10.244.2.2 is, because it is on a different network than it's own.
+- So it routes to node one's IP, as it is set to be the default gateway.
+- Node one doesn't know either, since 10.244.2.2 is a private network on node two.
+- Add a route to node one's routing table to route traffic to 10.244.2.2, where the second node's IP at 192.168.1.12.
+- Once the route is added, the blue Pod is able to ping across.
+- Similarly, we configure route on all hosts to all the other hosts with information regarding the respective networks within them.
+
+![pn8](https://github.com/007chiragshah/Kubernetes/assets/131476637/4b0af3f3-8f3f-4b99-9446-45a9975d7a0f)
+
+- Now, this works fine in this simple setup, but this will require a lot more configuration as and when your underlying network architecture gets 
+  complicated.
+- Instead of having to configure routes on each server a better solution is to do that on a router, if you have one in your network, and point all hosts 
+  to use that as the default gateway.
+- if you have one in your network, and point all hosts to use that as the default gateway.
+- That way you can easily manage routes to all networks in the routing table on the router.
+- With that, the individual virtual networks we created with the address 10.244.1.0/24 on each node now form a single large network with the address 
+  10.244.0.0/16.
+
+![pn9](https://github.com/007chiragshah/Kubernetes/assets/131476637/32e88425-e1b7-4b10-8d0c-0dd168d36930)
+
+- It's time to tie everything together.
+- We performed a number of manual steps to get the environment ready with the bridge networks and routing tables.
+- We then wrote a script that can be run for each container that performs the necessary steps required to connect each container to the network, and we 
+  executed the script manually.
+- Of course, we don't want to do that, as in large environments where thousands of Pods are created every minute.
+- So how do we run the script automatically when a Pod is created on Kubernetes?
+- That's where CNI comes in, acting as the middleman.
+- CNI tells Kubernetes that this is how you should call a script as soon as you create a container.
+- And CNI tells us this is how your script should look like.
+- So we need to modify the script a little bit to meet CNI standards.
+- It should have an add section that will take care of adding a container to the network, and a delete section that will take care of deleting container 
+  interfaces from the network, and freeing the IP address, et cetera.
+- So our script is ready.
+- The kubelet on each node is responsible for creating containers.
+
+![pn10](https://github.com/007chiragshah/Kubernetes/assets/131476637/4f71f854-3b58-4fd5-9615-52eaa1f278dc)
+
+- Whenever a container is created, the kubelet looks at the CNI configuration, passed as a command line argument when it was run, and identifies our 
+  script's name.
+- It then looks in the CNI's bin directory to find our script and then executes the script with the add command and the name and namespace ID of the 
+  container.
+- And then our script takes care of the rest.
+
+***
+## CNI in kubernetes
+![kcni1](https://github.com/007chiragshah/Kubernetes/assets/131476637/5b6f4477-8626-4a4f-b220-b36d0062a3c4)
+
+- In this lecture we'll discuss about CNI in Kubernetes.
+- In the prerequisite lectures, we started all the way from the absolute basics of network name spaces.
+- Then we saw how it is done in Docker.
+- We then discussed why you need standards for networking containers and how the container network interface came to be.
+- And then we saw a list of supported plugins available with CNI.
+- In this lecture, we will see how Kubernetes is configured to use these network plugins.
+- As we discussed in the prerequisite lecture
+- CNI defines the responsibilities of container run time as per CNI container run times.
+- In our case, Kubernetes is responsible for creating container network name spaces; identifying and attaching those name spaces to the right network by 
+  calling the right network plugin.
+
+### Configuring CNI
+![kcni](https://github.com/007chiragshah/Kubernetes/assets/131476637/9be14523-f228-4012-8142-d7cff57afd9b)
+
+- So where do we specify the CNI plugins for Kubernetes to use?
+- The CNI plugin must be invoked by the component within Kubernetes that is responsible for creating containers because that component must then invoke 
+  the appropriate network plugin after the container is created.
+- The CNI plugin is configured in the kublet Service on each node in the cluster.
+- If you look at the kublet Service file you will see an option called network plugin set to CNI.
+
+### View Kublet Options
+![kcni2](https://github.com/007chiragshah/Kubernetes/assets/131476637/7738dc35-b2b3-4764-98f9-ea2c82dc093b)
+
+- such as the CNI bin directory and the CNI conflict directory.
+- The CNI bin directory has all the supported CNA plugins as executables, such as the bridge, dscp, flannel, et cetera.
+- The CNI conflict directory has a set of configuration files.
+- This is where Cube Lead looks to find out which plugin needs to be used.
+- In this case, it finds the bridge configuration file.
+- If there are multiple files here it will choose the one in alphabetical order.
+
+![kcni3](https://github.com/007chiragshah/Kubernetes/assets/131476637/58fa2bb3-b1ee-4ea9-bf67-994d6de7ee21)
+
+- If you look at the bridge con file, it looks like this.
+- This is a format defined by the CNI standard for a plug-in configuration file.
+- It's name is MyNet. Type is bridge.
+- It also has a set of other configurations which can be related to the concepts we discussed in the prerequisite lectures on bridging routing, and 
+  masquerading.
+- In that the IS gateway defines
+- whether the bridge network should get an IP address assigned to it so that it can act as a gateway.
+- The IP masquerade defines if a NAT rule should be added for IP masquerading.
+- The IPAM section defines IPAM configuration.
+- This is where you specify the subnet or the range of IP addresses that will be assigned to pods and any necessary roads.
+- The type host local indicates that the IP addresses are managed locally on this host unlike DSCP server, maintaining it remotely.
+- The type can also be set to DSCP to configure an external DHCP server.
+
+***
+### Weave CNI
+- In this lecture we will discuss about one solution based on CNI, in particular Weaveworks.
+- The Weaveworks with CNI plugin.
+- In the previous practice test, we saw how it is configured.
+- Now, we will see more details about how it works.
+- We will start where we left off in the pod networking concept section.
+- We had our own custom CNI script that we've build and integrated into kubelet through CNI.
+- In the previous lecture, we saw how instead of our own custom script, we integrated the Weave plugin.
+- Let us now see how the Weave solution works as it is important to understand at least one solution well.
+- You should then be able to relate this to other solutions as well.
+- So the networking solution we set up manually had a routing table which mapped what networks are on what hosts.
+- So when a packet is sent from one pod to the other, it goes out to the network, to the router and finds it's way to the node that hosts that pod.
+- Now that works for a small environment and in a simple network, but in larger environments with hundreds of nodes in a cluster and hundreds of pods on 
+  each node, this is not practical.
+- The routing table may not support so many entries and that is where you need to get creative and look for other solutions.
+- Think of the Kubernetes cluster as our company and the nodes as different office sites.
+- With each site, we have different departments and within each department we have different offices.
+- Someone in office one, wants to send a packet to office three and hands it over to the office boy.
+- All he knows is it needs to go to office three and he doesn't care who or how it is transported.
+- The office boy takes the package, gets in his car, looks at the address for the target office in GPS, uses directions on the streets and finds his way 
+  to the destination site, delivers the package to the payroll department who in turn forwards the package to office three, this works just fine for now.
+- We soon expand to different regions and countries and this process no longer works.
+- It's hard for the office boy to keep track of so many routes to these large number of offices across different countries and of course, he can't drive 
+  to these offices by himself.
+- That's where we decide to outsource all mailing and shipping activities to a company who does it best.
+- Once the shipping company is engaged, the first thing that they do is place their agents in each of our company's sites.
+- These agents are responsible for managing all shipping activities between sites.
+- They also keep talking to each other and are well connected.
+- So they all know about each other's sites, the departments in them and the offices in them.
+- And so when a package is sent from, say, office 10 to office three, the shipping agent in that site intercepts the package and looks at the target 
+  office name.
+- He knows exactly in which site and department that office is in, through his little internal network with his peers on the other sites, he then places 
+  this package into his own new package with the destination address set to the target sites' location and then sends the package through.
+- Once the package arrives at the destination it is again intercepted by the agent on that site, he opens the packet, retrieves the original packet and d 
+  delivers it to the right department.
+
+![kcni5](https://github.com/007chiragshah/Kubernetes/assets/131476637/687322ed-94ff-4860-a564-c274c50f20f0)
+
+- back to our world where the Weave CNI plugin is deployed on a cluster, it deploys an agent or service on each node.
+- They communicate with each other to exchange information regarding the nodes and networks and pods within them.
+- Each agent or peer stores (indistinct) of the entire setup that way they know the pods and their IPs on the other nodes.
+- Weave creates its own bridge on the nodes and names.
+- It, Weave then assigns IP address to each network.
+- The IPs shown here are just examples.
+- In the upcoming practice desk, you will figure out the exact range of IP addresses, Weave assigns on each node.
+- We will talk about IP address management and how IP addresses are handed out to pods and containers in the next lecture.
+- Remember that a single pod may be attached to multiple bridge networks.
+- For example, you could have a pod attached to the Weave Bridge as well as the Docker bridge created by Docker.
+- What path a packet takes to reach destination depends on the route configured on the container.
+- We've made sure that pods gets the correct route configured to reach the agent and the agent then takes care of other pods.
+- Now, when a packet is sent from one pod to another on another node, Weave intercepts the packet and identifies that it's on a separate network.
+- It then encapsulates this packet into a new one with new source and destination and sends it across the network.
+- Once on the other side the other Weave agent retrieves the packet, decapsulates it and routes the packet to the right pod.
+
+### How to deploy Weave agent
+![kcni6](https://github.com/007chiragshah/Kubernetes/assets/131476637/864033db-9e0c-4273-91b5-daa1f3f85788)
+
+- So how do we deploy Weave on a Kubernetes cluster?
+- Weave and weave peers can be deployed as services or Daemons on each node in the cluster manually or if Kubernetes is set up already then an easier way 
+  to do that is to deploy it as pods in the cluster.
+- Once the base Kubernetes system is ready with nodes and networking configured correctly between the node and the basic control plane components are 
+  deployed, Weave can be deployed in the cluster with a single kube control apply command.
+- This deploys all the necessary components required for Weave in the cluster.
+- Most importantly, the Weave peers are deployed as a DaemonSet.
+- A DaemonSet ensures that one part of the given kind is deployed on all nodes in the cluster.
+- This works perfectly for the Weave peers.
+
+![kcni7](https://github.com/007chiragshah/Kubernetes/assets/131476637/97d2e12b-9bdf-4904-85c2-fd01f3c6d140)
+
+- If you deployed your cluster with a Cube ADM tool and Weave plugin, you can see the Weave peers as parts deployed on each node.
+- For troubleshooting purpose, view the logs using the kube control logs command.
+
+***
+## IP Address Management Weave - IPAM
+- In this lecture we discuss about IP address management.
+- So how does IP address management work and Kubernetes?
+- This section does not concern the IP address assigned to the nodes in the network.
+- You can manage that on your own or with your own external IPAM solutions.
+- What this section covers is how are the virtual bridge networks in the nodes assigned an IP subnet and how are the pods assigned an IP? 
+  Where is this information stored? And who is responsible for ensuring there are no duplicate IP's assigned?
+- Let's start with the who.
+
+![ipam1](https://github.com/007chiragshah/Kubernetes/assets/131476637/ac3cb751-aced-4005-bc92-ada54bb7fbfc)
+
+-  Let's ask CNI as they're the ones who define the standards.
+- CNI says, it is the responsibility of the CNI plugin the network solution provider to take care of assigning IP's to the containers.
+- Remember the basic plugin we built earlier?
+- We actually took care of assigning IP addresses within this plugin.
+- There was a section for assigning IP to the container network namespace. 
+- But how do we manage these IP's?
+- Now, Kubernetes doesn't care how we do it.
+- We just need to do it by making sure we don't assign any duplicate IP's and manage it properly.
+- And easy way to do it is to store the list of IP's in a file and make sure we have necessary code in our script to manage this file properly.
+- This file will be placed on each host and manages the IP's of parts on those nodes.
+
+![ipam2](https://github.com/007chiragshah/Kubernetes/assets/131476637/e43d3e11-8ae9-4ea9-b86b-cc7b1b6b69a7)
+
+- Instead of coding that ourselves in our script,
+- CNI comes with two built-in plug-ins to which you can outsource this task too.
+- In this case, the plug-in that implements the approach that we followed for managing the IP addresses locally on each host is the host local plugin.
+- But it is still our responsibility to invoke that plugin in our script, or we can make our script dynamic to support different kinds of plugins.
+
+![ipam3](https://github.com/007chiragshah/Kubernetes/assets/131476637/5d6dcf05-f8a1-4c3a-9cc7-a51030642052)
+
+- The CNI configuration file has a section called IPAM in which we can specify the type of plugin to be used, the subnet and route to be used.
+- These details can be read from our script to invoke the appropriate plugin instead of hard coding it to use host local every time.
+
+![ipam4](https://github.com/007chiragshah/Kubernetes/assets/131476637/6d19683e-633e-4112-8b6a-6cd69c09b3d1)
+
+- Different network solution providers does it differently.
+- Let's see how Weaveworks manages IP addresses.
+- In fact, you have seen some of the IP's assigned by Weave in the previous practice test.
+- Weave, by default, allocates the IP range 10.32.0.0/12 for the entire network.
+- That gives the network IP's from range 10.32.0.1 to 10.47.255.254.
+- That's about a million IP's that you can use
+- for pods on the network.
+- From this range, the peers decide to split the IP addresses equally between them and assigns one portion to each node.
+- Pods created on these nodes will have IP's in this range.
+- Of course, these ranges are configurable with additional options past while deploying the Weave plugin to a cluster.
+
+***

@@ -5443,3 +5443,154 @@
 - In this case, it's iptables, and then adds an entry when it added a new service for the database.
 - Note that the location of this file might vary depending on your installation.
 - If you don't see these entries, you must also check the verbosity level of the process as well.
+
+***
+## Cluster DNS
+- And in the next lecture we will see how Kubernetes implements DNS in the cluster.
+- So we have a three node Kubernetes cluster, with some pods and services deployed on them.
+- Each node has a node name and IP address assigned to it.
+- The node names and IP addresse of the cluster are probably registered in a DNS server in your organization.
+- Now, how that is managed? who accesses them? are not of concern in this lecture.
+- In this lecture, we discuss about DNS resolution, within the cluster, between the different components, in the cluster such as pods and services.
+- Kubernetes deploys a built-in DNS server by default when you set up a cluster.
+- if you set up Kubernetes manually, then you do it by yourself.
+- We will see how that is done, and how it is configured in the next lecture.
+- As far as this lecture is concerned, we will see how it helps pods resolve other pods, and services within the cluster.
+- So we don't really care about nodes.
+- We focus purely on pods and services within the cluster.
+- As long as our cluster networking is set up correctly, following the best practices we learn so far in this section and all pods and services, can get 
+  their own IP address and can reach each other, we should be good.
+
+![dns1](https://github.com/007chiragshah/Kubernetes/assets/131476637/f2e88961-04d7-496b-9d95-1c0e02091a55)
+
+- Let's start with just two pods and a service.
+- I have a test pod on the left with the IP set to 10 2 44.105 and I have a web pod on the right with the IP set to 10 2 44.2.5.
+- Looking at their I.P's, you can guess that they're probably hosted on two different nodes, but that doesn't really matter.
+- As far as DNS is concerned, we assume that all pods and services can reach each other using their IP addresses.
+- To make the web server accessible to the test pod, we create a service. We name it web service.
+- The service gets an IP 10 10737.188.
+- Whenever a service is created, the Kubernetes DNS service, creates a record for the service.
+- It maps the service name to the IP address, so, within the cluster, any pod can now reach this service using its service name.
+- Remember we talked about name spaces earlier, that everyone within the name space address each other just with their first names, and to address anyone 
+  in another name space, you use their full names.
+- In this case, since the test pod and the web pod, and its associated service are all in the same name space, the default name space, you were able to 
+  simply reach the web service from the test pod using just the service name Web-Service.
+
+![dns2](https://github.com/007chiragshah/Kubernetes/assets/131476637/379b7bdf-0b92-4dd8-b681-edec5db6738f)
+
+- Let's assume the web service was in a separate namespace named Apps.
+- Then to refer to it from the default namespace you would have to say Web Service. apps.
+- The last name of the service, is now the name of the namespace.
+- So here, Web Service is the name of the service, and Apps, is the name of the name space.
+- For each name space the DNS server creates a Sub domain.
+- All the services are grouped together into another Sub Domain called SVC.
+
+![dns3](https://github.com/007chiragshah/Kubernetes/assets/131476637/612ae964-d529-409e-b907-6f42795fae93)
+
+- So what was that about?
+- Let's take a closer look.
+- Web service is the name of the service and Apps is the name of the name space.
+- For each name space, the DNS server creates a Sub domain with its name.
+- All pods and services for a name space are thus grouped together within a Sub domain in the name of the name space.
+- All the services are further grouped together into another Sub domain called SVC.
+- So you can reach your application, with the name webservice.apps.svc.
+- Finally, all the services and pods are grouped together, into a route domain for the cluster, which is set to cluster.local by default.
+- So you can access the service using the URL webservice.apps.svc.cluster.local and that's the fully qualified domain name for the service.
+- So that's how services are resolved within the cluster.
+
+![dns4](https://github.com/007chiragshah/Kubernetes/assets/131476637/863b3e78-aa7b-4fb0-b4a3-a331f729edb2)
+
+- What about pods?
+- Records for pods are not created by default, but we can enable that explicitly.
+- We will see that in the next lecture.
+- Once enabled records are created for pods as well.
+- It does not use the pod name though.
+- For each pod, Kubernetes generates a name by replacing the dots in the IP address with dashes.
+- The name space remains the same and type is set to pod.
+- The route domain is always cluster.local
+- Similarly, the test pod in the default name space gets a record in the DNS server with its IP converted to a dash host name, 10- 244-1-5 and namespace 
+  set to default.
+- Type is pod and the route is cluster.local
+- This results to the IP address of the pod.
+
+***
+## Core DNS in the kubernetes
+![dns5](https://github.com/007chiragshah/Kubernetes/assets/131476637/467c6f97-72de-46d0-8b65-1e98387eea9c)
+
+- In this lecture, we will discuss how Kubernetes implements DNS in the cluster.
+- In the previous lecture, we saw how you can address a service or pod from another pod.
+- In this lecture we will see how Kubernetes makes that possible.
+- Say you were given two pods with two IP addresses, how would you do it?
+- Based on what we learned in the prerequisite lectures on DNS, an easy way to get them to resolve each other is to add an entry into each of their 
+  etc/hosts file. 
+- On the first part, I would say the second pod web is at 10.244.2.5, and on the second pod
+- I would say the first pod test is at 10.244.1.5.
+- But of course, when you have thousands of pods in the cluster and hundreds of them being created and deleted every minute, this is not a suitable 
+  solution.
+- So we move these entries into a central DNS server.
+- We then point these pods to the DNS server by adding an entry into their etc/resolv.conf file specifying that the nameserver is at the IP address of 
+  the DNS server, which happens to be 10.96.0.10 in this case.
+- Every time a new pod is created, we add a record in the DNS server for that pod so that other pods can access the new pod and configure the 
+  etc/resolv.conf file in the pod to point to the DNS server so that the new pod can resolve other pods in the cluster.
+- This is kind of how Kubernetes does it, except that it does not create similar entries for pods to map pod name to its IP address as we have seen in 
+  the previous lecture. It does that for services.
+- For pods it forms host names by replacing dots with dashes in the IP address of the pod.
+- Kubernetes implements DNS in the same way.
+- It deploys a DNS server within the cluster.
+- Prior to version 1.12, the DNS server implemented by Kubernetes was known as kube-dns.
+- With Kubernetes version 1.12, the recommended DNS server is CoreDNS.
+
+![dns6](https://github.com/007chiragshah/Kubernetes/assets/131476637/0cf8e28c-9aed-4f28-8853-6f2e9a32283d)
+
+- We took a brief look at CoreDNS in one of the prerequisite lectures.
+- So how is the CoreDNS set up in the cluster?
+- The CoreDNS server is deployed as a pod in the Kube system namespace in the Kubernetes cluster.
+- Well, they're deployed as two pods for redundancy as part of a replica set.
+- They're actually a replica set within a deployment, but it doesn't really matter, but we'll just see CoreDNS as a pod in this lecture.
+- This pod runs CoreDNS executable, the same executable that we ran when we deployed CoreDNS ourselves.
+- CoreDNS requires a configuration file.
+- In our case, we used a file named Corefile. So does Kubernetes.
+- It uses a file named Corefile located at etc/coredns. Within this file, you have a number of plugins configured, the ones highlighted in orange.
+- Plugins are configured for handling errors, reporting health, monitoring metrics, cash, et cetera.
+- The plugin that makes CoreDNS work with Kubernetes is the Kubernetes plug-in, and that is where the top level domain name of the cluster is set.
+- In this case, cluster.local.
+- So every record in the CoreDNS server falls under this domain.
+- With the Kubernetes plug in, there are multiple options.
+- The pods option you can see here is what is responsible for creating a record for pods in the cluster.
+- Remember we talked about a record being created for each pod by converting the IPs into the dashed format.
+- That's disabled by default, but it can be enabled with this entry here.
+- Any record that the DNS server can solve, for example, say a pod tries to reach www.google.com, it is forwarded to the nameserver specified in the 
+  CoreDNS pods etc/resolv.conf.
+- The etc/resolv.conf file is set to use the nameserver from the Kubernetes node.
+- Also, note that this core file is passed in to the pod as a config map object.
+- That way, if you need to modify this configuration, you can edit the config map object.
+- We now have the CoreDNS pod up and running using the appropriate Kubernetes plugin.
+- It watches the Kubernetes cluster for new pods or services, and every time a pod or a service is created, it adds a record for it in its database.
+- Next step is for the pods to point to the CoreDNS server.
+
+![dns7](https://github.com/007chiragshah/Kubernetes/assets/131476637/8dcea046-dc19-441e-949b-7cd335bcdc0c)
+
+- Next step is for the pods to point to the CoreDNS server.
+- What address do the pods use to reach the DNS server?
+- When we deploy the CoreDNS solution, it also creates a service to make it available to other components within the cluster.
+- The service is named as KubeDNS by default.
+- The IP address of this service is configured as the name server on pods.
+- Now you don't have to configure this yourself.
+- The DNS configurations on pods are done by Kubernetes automatically when the pods are created. Want to guess which Kubernetes component is responsible 
+  for that? The kubelet.
+- If you look at the config file of the kubelet, you will see the IP of the DNS server and domain in it.
+
+![dns8](https://github.com/007chiragshah/Kubernetes/assets/131476637/f9afe6ee-ace3-4452-976d-99a82699a351)
+
+- Once the pods are configured with the right nameserver, you can now resolve other pod and services.
+- You can access the web service using just web service or web-service.default or web-service.default.SVC or web-service.default.svc.cluster.local.
+- If you try to manually look up the web service using DNS lookup or the host web service command, it will return the fully qualified domain name of the 
+  web service which happens to be web-service.default.SVC.cluster.local.
+- But you didn't ask for that. You just said web service.
+- So how did it look up for the full name?
+- It so happens the resolv.conf file also has a search entry which is set to default.service.cluster.local as well as svc.cluster.local and 
+  cluster.local.
+- This allows you to find the service using any name, web service or web-service.default or web-service.default.svc.
+- However, note that it only has search entries for service, so you won't be able to reach a pod the same way.
+- For that, you need to specify the full FQDN of the pod.
+

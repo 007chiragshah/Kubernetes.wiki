@@ -5594,3 +5594,104 @@
 - However, note that it only has search entries for service, so you won't be able to reach a pod the same way.
 - For that, you need to specify the full FQDN of the pod.
 
+***
+## ingress
+![in1](https://github.com/007chiragshah/Kubernetes/assets/131476637/1b022c19-7102-4ec4-96fa-226753caf26e)
+
+- We will start with a simple scenario.
+- You are deploying an application on Kubernetes for a company that has an online store selling products.
+- Your application would be available at say, my-online-store.com.
+- You build the application into a docker image and deploy it on the Kubernetes cluster as a pod in a deployment.
+- Your application needs a database so you deploy a MySQL database as a pod and create a service of type cluster IP called My SQL Service to make it 
+  accessible to our application. Your application is now working.
+- To make the application accessible to the outside world, you create another service, this time of type NodePort and make your application available on 
+  a high port on the nodes in the cluster.
+- In this example, a port 38080 is allocated for the service.
+- The users can now access your application using the URL http:// ip of any of your nodes followed by port 38080.
+- That setup works and users are able to access the application.
+- Whenever traffic increases, we increase the number of replicas of the pod to handle the additional traffic, and the service takes care of splitting 
+  traffic between the pods.
+- However, if you have deployed a production-grade application before, you know that there are many more things involved in addition to simply splitting 
+  the traffic between the pods.
+
+![in2](https://github.com/007chiragshah/Kubernetes/assets/131476637/a5df8e71-2073-456a-846c-f021acb9af9d)
+
+- For example, we do not want the users to have to type in the IP address every time.
+- So you configure your DNS server to point to the IP of the nodes.
+- Your users can now access your application using the URL, my-online-store.com and port 38080.
+
+![in3](https://github.com/007chiragshah/Kubernetes/assets/131476637/d5b0c1a5-3c19-44bd-a1ef-2ec7b16afd3d)
+
+- Now, you don't want your users to have to remember port number either.
+- However, service node ports can only allocate high numbered ports which are greater than 30,000.
+- So you then bring in an additional layer between the DNS server and your cluster like a proxy server that proxies request on port 80 to port 38080 on 
+  your nodes.
+- You then point your DNS to this server and users can now access your application by simply visiting my-online-store.com.
+- Now this is if your application is hosted on-prem in your data center.
+
+![in4](https://github.com/007chiragshah/Kubernetes/assets/131476637/db24b905-98d4-4fd8-80ee-4580ec2a1779)
+
+- Let's take a step back and see what you could do if you were on a public cloud environment like Google Cloud platform.
+- In that case, instead of creating a service of type node port for your wear application, you could set it to type load balancer.
+- When you do that, Kubernetes would still do everything that it has to do for a node port which is to provision a high port for the service.
+- But in addition to that, Kubernetes also sends a request to Google Cloud platform to provision a network load balancer for the service. 
+- On receiving the request, GCP will then automatically deploy a load balancer configured to route traffic to the service ports on all nodes and return 
+  its information to Kubernetes.
+- The load balancer has an external IP that can be provided to users to access the application.
+- In this case, we set the DNS to point to this IP and users access the application using the URL, my-online-store.com.
+
+![in5](https://github.com/007chiragshah/Kubernetes/assets/131476637/827ce10f-f94c-4e90-8d5a-863679405c1b)
+
+- Your company's business grows and you now have new services for your customers.
+- For example, a video streaming service.
+- Now you want your users to be able to access your new video streaming service by going to my-online-store.com/watch.
+- You'd like to make your old application accessible my-online-store.com/wear.
+- Your developers developed the new video streaming application as a completely different application as it has nothing to do with the existing one.
+- However, to share the cluster's resources, you deploy the new application as a separate deployment within the same cluster.
+- You create a service called video service of type load balancer.
+- Kubernetes provision support 38282 for this service and also provisions a network load balancer on the cloud.
+- The new load balancer has a new ip.
+- Remember, you must pay for each of these load balancers and having many such load balancers can inversely affect your cloud bill.
+- So how do you direct traffic between each of these load balancers based on the URL that the user types in?
+- You need yet another proxy or load balancer that can redirect traffic based on URLs to the different services.
+- Every time you introduce a new service, you have to reconfigure the load balancer.
+- And finally, you also need to enable SSL for your applications so your users can access your application using https.
+- It can be done at different levels, either at the application level itself, or at the load balancer level, or at the proxy server level, but which one?
+- Now, you don't want your developers to implement it in their applications as they would do it in different ways, and it's an additional burden for them 
+  to develop additional code to handle that.
+- You want it to be configured in one place with minimal maintenance.
+- Now, that's a lot of different configuration and all of these becomes difficult to manage when your application scales.
+- It requires involving different individuals and different teams.
+- You need to configure your firewall rules for each new service, and it's expensive as well as for each service, a new cloud-native load balancer needs 
+  to be provisioned.
+- Wouldn't it be nice if you could manage all of that within the Kubernetes cluster and have all that configuration as just another Kubernetes definition 
+  file that lives along with the rest of your application deployment files? That's where Ingress comes in.
+
+### Ingress
+![in6](https://github.com/007chiragshah/Kubernetes/assets/131476637/9f5f0508-f991-4ed8-ac58-dcec197f4314)
+
+- Ingres helps your users access your application using a single externally accessible URL that you can configure to route traffic to different services 
+  within your cluster based on the URL path.
+- At the same time, implement SSL security as well.
+- Think of Ingress as a layer 7 load balancer built into the Kubernetes cluster that can be configured using native Kubernetes primitives just like any 
+  other object that we have been working with in Kubernetes.
+- Now, remember, even with Ingress you still need to expose it to make it accessible outside the cluster, so you still have to either publish it as a 
+  node port or with a cloud-native load balancer, but that is just a one-time configuration.
+- Going forward, you're going to perform all your load balancing of SSL and URL-based routing configurations on the Ingress controller.
+
+### How does it work ? 
+- So how does it work? How can you see it, and how can you configure it, and how does it load balance? How does it implement SSL?
+
+![in7](https://github.com/007chiragshah/Kubernetes/assets/131476637/d50fbcf5-f065-4411-b342-024867bedd0b)
+
+- Without Ingress, how would you do all of this?
+- Well, I would use a reverse proxy or a load balancing solution like NGINX or HAproxy or Traefik.
+- I would deploy them on my Kubernetes cluster and configure them to route traffic to other services.
+- The configuration involves defining URL routes, configuring SSL certificates, et cetera.
+- Ingress is implemented by Kubernetes in kind of the same way.
+- You first deploy a supported solution which happens to be any of these listed here, and then specify a set of rules to configure Ingress.
+- The solution you deploy is called as an Ingress controller, and the set of rules you configure are called as Ingress resources.
+- Ingress resources are created using definition files like the ones we have been using to create pods, deployments and services earlier in this course.
+- Now, remember, a Kubernetes cluster does not come with an Ingress controller by default.
+- If you set up a cluster following the demos in this course, you won't have an Ingress controller built into it.
+- So if you simply create Ingress resources and expect them to work, they won't.

@@ -5695,3 +5695,153 @@
 - Now, remember, a Kubernetes cluster does not come with an Ingress controller by default.
 - If you set up a cluster following the demos in this course, you won't have an Ingress controller built into it.
 - So if you simply create Ingress resources and expect them to work, they won't.
+
+### Ingress Controller
+- Let's look at each of these in a bit more detail.
+- As I mentioned, you do not have an Ingress controller on Kubernetes by default, so you must deploy one.
+- What do you deploy?
+- There are a number of solutions available for Ingress, a few of them being GCE which is Google's layer 7 HTTP load balancer, NGINX, Contour, HAPROXY, 
+  Treafik, and Istio.
+- Out of this, GCE and NGINX are currently being supported and maintained by the Kubernetes project.
+- And in this lecture we will use NGINX as an example.
+- These Ingress controllers are not just another load balance or NGINX server.
+- The load balancer components are just a part of it.
+- Ingress controllers have additional intelligence built into them to monitor the Kubernetes cluster for new definitions or Ingress resources and 
+  configure the NGINX server accordingly.
+
+![in8](https://github.com/007chiragshah/Kubernetes/assets/131476637/e90f826a-e41f-4216-99f2-3813e72aae9b)
+
+- An NGINX controller is deployed as just another deployment in Kubernetes.
+- So we start with a deployment definition file named NGINX Ingress controller with one replica and a simple pod definition template.
+- We will label it NGINX Ingress, and the image used is NGINX Ingress controller with the right version.
+- This is a special built of NGINX, built specifically to be used as an Ingress controller in Kubernetes, so it has its own set of requirements.
+- Within the image, the NGINX program is stored at location /nginx-ingress-controller so you must pass that as the command to start the NGINX controller 
+  service.
+- If you have worked with NGINX before, you know that it has a set of configuration options such as the path to store the logs, the keep alive threshold, 
+  SSL settings, session timeout, et cetera.
+- In order to decouple this configuration data from the NGINX controller image, you must create a ConfigMap object and pass that in.
+- Now remember, the ConfigMap object need not have any entries at this point.
+- A blank object will do, but creating one makes it easy for you to modify a configuration setting in the future.
+- You will just have to add it into this ConfigMap and not have to worry about modifying the NGINX configuration files.
+- You must also pass in two environment variables that carry the pod's name and name space it is deployed to.
+- The NGINX service requires these to read the configuration data from within the pod.
+- And finally, specify the ports used by the Ingress controller, which happens to be 80 and 443.
+
+![in9](https://github.com/007chiragshah/Kubernetes/assets/131476637/721c3268-6d8e-4499-a93a-db5a4cbecda4)
+
+- We then need a service to expose the Ingress controller to the external world, so we create a service of type node port with the NGINX Ingress label 
+  selector to link the service to the deployment.
+- As mentioned before, the Ingress controllers have additional intelligence built into them to monitor the Kubernetes cluster for Ingress resources and 
+  configure the underlying ENGINX server when something is changed.
+- But for the Ingress controller to do this, it requires a service account with the right set of permissions.
+- For that, we create a service account with the correct Roles and RoleBindings.
+
+![in10](https://github.com/007chiragshah/Kubernetes/assets/131476637/2be89ff4-a680-4dfa-b94c-092d639257dd)
+
+- So to summarize, with a deployment of the NGINX's Ingress image, a service to expose it, a ConfigMap to feed NGINX'S configuration data, and a service 
+  account with the right permissions to access  all of these objects, we should be ready with an Ingress controller in its simplest form.
+
+### Ingress resources
+![in11](https://github.com/007chiragshah/Kubernetes/assets/131476637/4c8615d6-0a78-4ab1-a4fa-76e3ede93525)
+
+- An Ingress resource is a set of rules and configurations applied on the Ingress controller.
+- You can configure rules to say, simply forward all incoming traffic to a single application or route traffic to different applications based on the 
+  URL.
+- So if the user goes to my-online-store.com/wear, then route to one app, or if the user visits the watch URL, then route the user to the video app, or 
+  you could route user based on the domain name itself.
+- For example, if the user visits wear.my-online-store.com, then route the user to the wear app, or else route the user to the video app.
+
+![in12](https://github.com/007chiragshah/Kubernetes/assets/131476637/cdb617ff-8757-471d-9f77-c06a59b00cb9)
+
+- Let us look at how to configure these in a bit more detail.
+- The Ingress resource is createdwith a Kubernetes definition file.
+- In this case, Ingress-wear.yaml.
+- As with any other object, we have API version, kind, metadata and spec.
+- The API version is extensions/v1beta1.
+- kind is Ingress, and we will name it Ingress-wear, and under spec we have, backend.
+- Now remember that the API version for Ingress is extensions/v1beta1 as of this recording, but this is expected to change with newer releases of 
+  Kubernetes.
+- So when you are deploying Ingress, always remember to refer to the Kubernetes Documentation to know exactly the right API version for that release of 
+  Kubernetes.
+- So the traffic is, of course, routed to the application services and not pods directly.
+- The backend section defines where the traffic will be routed to.
+- So if it's a single backend, then you don't really have any rules.
+- You can simply specify the service name and port of the backend wear-service.
+- Create the Ingress resource by running the Kubectle create command.
+- View the created Ingress by running the Kubectle get ingress command.
+- The new Ingress is now create and routes all incoming traffic directly to the wear service.
+
+![in13](https://github.com/007chiragshah/Kubernetes/assets/131476637/3d7a431f-a04a-4c24-9122-cd5d73f3fdae)
+
+- You can have path definition within this rule to route traffic based on different paths.
+- For example, say you have different applications and services within the apparel section for shopping or returns or support.
+- When a user goes to wear.my-online-store.com, by default, they reach the shopping page.
+- But if they go to exchange or support URL, they reach a different backend service.
+- The same goes for rule three where you route traffic to watch.my-online-store.com to the video streaming application, -but you can have additional 
+  paths in it such as movies or TV.
+- And finally, anything other than the ones listed here will go to the fourth rule.
+- That would simply show a 4 0 4 Not Found Error page.
+- So remember, we have rules at the top for each host or domain name, and within each rule you have different paths to route traffic based on the URL.
+
+![in15](https://github.com/007chiragshah/Kubernetes/assets/131476637/3905510a-d903-48a6-81b1-3c48f69df0e1)
+
+- Now, let's look at how we configure Ingress resources in Kubernetes. We will start where we left off.
+- We start with a similar definition file.
+- This time under spec, we start with a set of rules.
+- Now our requirement here is to handle all traffic coming into my-online-store.com and route them based on the URL path.
+- So we just need a single URL for this since we are only handling traffic to a single domain name, which is my-online-store.com, in this case.
+- Under rules, we have one item which is an HTTP rule in which we specify different paths.
+- So paths is an array of multiple items, one path for each URL.
+- Then we move the backend we used in the first example under the first path.
+- The backend specification remains the same, it has a service name and service port.
+- Similarly, we create a similar backend entry to the second URL path for the watch service to route all traffic coming in through the watch URL to the 
+  watch service.
+- Create the Ingress resource using the Kubectl create command.
+
+![in14](https://github.com/007chiragshah/Kubernetes/assets/131476637/e0da692d-4980-4af3-9353-7ba2afc488c5)
+
+- Once created, view additional details about the Ingress resource by running the Kubectl describe Ingress command.
+- You now see two backend URLs under the rules, and the backend service they are appointing to just as we created it.
+- Now, if you look closely in the output of this command, you see that there is something about a default backend. Hmm, what might that be?
+- If a user tries to access a URL that does not match any of these rules, then the user is directed to the service specified as the default backend.
+- In this case, it happens to be a service named, default-http-backend.
+- So you must remember to deploy as such a service.
+
+![in16](https://github.com/007chiragshah/Kubernetes/assets/131476637/371451dc-d6e7-4698-a51f-1aa84ff18e61)
+
+- Back in your application,
+- say a user visits the URL, my-online-store.com/listen or eat, and you don't have an audio streaming or a food delivery service, you might wanna show 
+  them a nice message.
+- You can do this by configuring a default backend service to display this 4 0 4 Not Found Error page.
+
+![in17](https://github.com/007chiragshah/Kubernetes/assets/131476637/53a8eee4-44cb-4218-900b-8fa03ffef933)
+
+- The third type of configuration is using domain names or host names.
+- We start by creating a similar definition file for Ingress.
+- Now that we have two domain names, we create two rules, one for each domain.
+- To split traffic by domain name, we use the host field.
+- The host field in each rule matches the specified value with the domain name used in the request URL and routes traffic to the appropriate backend.
+- In this case, note that we only have a single backend path for each rule, which is fine.
+- All traffic from these domain names will be routed to the appropriate backend irrespective of the URL path used.
+- You can still have multiple path specifications in each of these to handle different URL paths.
+- Now, let's compare the two.
+- Splitting traffic by URL had just one rule and we split the traffic with two paths.
+- To split traffic by host name, we used two rules and one path specification in each rule.
+
+### Article
+Article: Ingress
+- As we already discussed Ingress in our previous lecture. Here is an update.
+- In this article, we will see what changes have been made in previous and current versions in Ingress.
+
+![in18](https://github.com/007chiragshah/Kubernetes/assets/131476637/c33647c5-7dc9-4757-b973-442cb66c7b40)
+
+- Like in apiVersion, serviceName and servicePort etc.
+- Now, in k8s version 1.20+ we can create an Ingress resource from the imperative way like this:-
+- Format - kubectl create ingress <ingress-name> --rule="host/path=service:port"
+- Example - kubectl create ingress ingress-test --rule="wear.my-online-store.com/wear*=wear-service:80"
+- Find more information and examples in the below reference link:-
+- https://kubernetes.io/docs/reference/generated/kubectl/kubectl-commands#-em-ingress-em-
+
+- References:-
+- https://kubernetes.io/docs/concepts/services-networking/ingress
+- https://kubernetes.io/docs/concepts/services-networking/ingress/#path-types

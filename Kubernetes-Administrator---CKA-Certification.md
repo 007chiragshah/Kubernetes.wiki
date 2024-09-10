@@ -6101,6 +6101,9 @@ Article: Ingress
 - So in the beginning of this course, we took a quick look at etcd. We will now recap real quick and more importantly, focus on the cluster of 
   configuration on etcd.
 - So let's recap real quick and look at the number of nodes in the cluster, what raft protocol is, et cetera.
+
+![IMG_1755](https://github.com/user-attachments/assets/30cf6fa5-5ba2-4053-9a65-ca307310d39b)
+
 - So what is etcd? It's a distributed, reliable key value store that is simple, secure, and fast.
 - So let's break it up.
 - Traditionally, data was organized and stored in tables like this.
@@ -6112,6 +6115,9 @@ Article: Ingress
   YAML.
 - So that's what etcd is and how you quickly get started with it.
 - We also said that etcd is distributed. So what does that mean? and that is what we are going to focus in this lecture.
+
+![IMG_1756](https://github.com/user-attachments/assets/872ccdcf-7045-46dc-ace9-e5a6ad1fe8b7)
+
 - We had etcd on a single server, but it's a database and maybe storing critical data.
 - So it is possible to have your data store across multiple servers.
 - Now, you have three servers all running etcd and all maintaining an identical copy of the database.
@@ -6120,18 +6126,30 @@ Article: Ingress
 - You can write to any instance and read your data from any instance. etcd ensures that the same consistent copy of the data is available on all 
   instances at the same time.
 - So how does it do that? With reads, it's easy.
+
+![IMG_1757](https://github.com/user-attachments/assets/3353cb6c-6f48-4b33-8371-6515dcad8641)
+
 - Since the same data is available across all nodes, you can easily read it from any nodes.
 - But that is not the case with writes.
+
+![IMG_1758](https://github.com/user-attachments/assets/49efd934-2d15-4c99-9a47-cddfe886c763)
+
 - What if two writes requests coming on two different instances? Which one goes through?
 - For example, I have writes coming in for the name set to John on one end, with the name Joe on the other. Of course, we cannot have two different data
   on two different nodes.
 - When I said etcd can write through any instance, I wasn't 100% right. etcd does not process the writes on each node.
 - Instead, only one of the instances is responsible for processing the writes.
+
+![IMG_1759](https://github.com/user-attachments/assets/1df54530-0189-4306-a824-97675dd3ab9c)
+
 - Internally, the two nodes elects a leader among them. Of the total instances, one node becomes the leader and the other node becomes the followers.
 - If the writes came in through the leader node, then the leader processes the write.
 - The leader makes sure that the other nodes are sent a copy of the data.
 - If the writes came in through any of the other follower nodes, then they forward the writes to the leader internally and then the leader processes the 
   writes.
+
+![IMG_1761](https://github.com/user-attachments/assets/c492ffe4-3e54-4d04-a2b8-e58c55b53838)
+
 - Again, when the writes are processed, the leader ensures that copies of the write are distributed to other instances in the cluster.
 - Thus, a write is only considered complete if the leader gets consent from the other members in the cluster.
 - So how do they elect the leader among themselves? And how do they ensure a write is propagated across all instances? etcd implements distributed 
@@ -6149,6 +6167,9 @@ Article: Ingress
 - Going back to our previous example where a write comes in, it is processed by the leader and is replicated to other nodes in the cluster.
 - The write is considered to be complete only once it is replicated to the other instances in the cluster.
 - We said that the etcd cluster is highly available.
+
+![IMG_1762](https://github.com/user-attachments/assets/730ed9f9-dac3-4eb4-9604-f9e7b4db4e7b)
+
 - So even if we lose a node, it should still function, Say for example, a new write comes in, but one of the node is not responding, and hence, the 
   leader is only able to write to two nodes in the cluster.
 - Is the write considered to be complete? Does it wait for the third node to be up? Or does it fail?
@@ -6157,6 +6178,9 @@ Article: Ingress
 - So if the data can be written on two of the nodes, then the write is considered to be complete.
 - If the third node was to come online, then the data is copied to that as well.
 - So what is the majority?
+
+![IMG_1764](https://github.com/user-attachments/assets/b0d6d74b-55a9-4a7b-bd53-dcfd5e8e3fda)
+
 - Well, a more appropriate term to use would be quorum.
 - Quorum is the minimum number of nodes that must be available for the cluster to function properly or make a successful write.
 - In case of three, we know it's two.
@@ -6176,43 +6200,70 @@ Article: Ingress
 - It doesn't offer you any real value as quorum cannot be met, which is why it is recommended to have a minimum of three instances in an etcd cluster.
 - That way it offers a fault tolerance of at least one node.
 - If you lose one, you can still have quorum and the cluster will continue to function.
-= So the first column minus the second column gives you the fault tolerance, the number of nodes that you can afford to lose while keeping the cluster 
+
+![IMG_1765](https://github.com/user-attachments/assets/63655779-6bad-45f2-942b-ce8ae5245cbb)
+
+- So the first column minus the second column gives you the fault tolerance, the number of nodes that you can afford to lose while keeping the cluster 
   alive.
 - So we have one to seven nodes here.
 - One and two are out of consideration.
 - So from three to seven, what do we consider?
 - As you can see, three and four have the same fault tolerance of one.
 - Five and six have the same fault tolerance of two.
+
+![IMG_1766](https://github.com/user-attachments/assets/f591aab5-a402-4a84-87b4-4077ae4974f0)
+
 - When deciding on the number of master nodes, it is recommended to select an odd number, as highlighted in the table, three or five or seven.
 - Say we have a six node cluster.
 - Say, for example, due to a disruption in the network, it fails and causes the network to partition.
+
+![IMG_1767](https://github.com/user-attachments/assets/bc3af713-0aa7-4f8b-9fc4-ae0201932745)
+
 - We now have four nodes on one and two on the other.
 - In this case, the group with four nodes have quorum and continues to operate normally.
+
+![IMG_1768](https://github.com/user-attachments/assets/511dc7d8-c53b-41e7-8b39-1c3a977e99b9)
+
 - However, if the network got partition in a different way resulting in nodes being distributed equally between the two, each group now has three nodes 
   only.
 - But since we originally had six manager nodes, the quorum for the cluster to stay alive is four.
 - But if you look at the groups here, neither of these groups have four managers to meet the quorum, so it results in a failed cluster.
 - So with even number of nodes, there is possibility of the cluster failing during a network segmentation.
+
+![IMG_1769](https://github.com/user-attachments/assets/ae012c5a-b112-4d55-9371-886e5f876c4f)
+
 - In case we had odd number of managers originally, say seven, then after the network segmentation, we have four on one segmented network and three on 
   the other.
 - And so our cluster still lives on the group with four managers, as it meets the quorum of four.
 - No matter how the network segments, there are better chances for your cluster to stay alive in case of network segmentation with odd number of nodes.
 - So an odd number of nodes is preferred over even number.
 - Having five is preferred over six, and having more than five node is really not necessary, as five gives you enough fault tolerance.
+
+![IMG_1770](https://github.com/user-attachments/assets/4530d72c-6558-4768-a578-32b1ae043e3f)
+
 - To install etcd on a server, download the latest supported binary, extract it, create the required directory structure, copy over the certificate files 
   generated for etcd.
 - We discussed how to generate these certificates in detail in the TLS certificate section.
 - Then, configure the etcd service.
+
+![IMG_1771](https://github.com/user-attachments/assets/bea2b60e-e0ab-446a-aa71-9a52fa41b086)
+
 - What's important here is to note that the initial cluster option where we passing the peers information, that's how each etcd service knows that it is 
   part of a cluster and where its peers are.
 - Once installed and configured, use the etcd cuddle utility to store and retrieve data.
 - The etcd cuddle utility has two API versions, V2 and V3.
+
+![IMG_1772](https://github.com/user-attachments/assets/8afe31c3-0e04-4776-9cae-7fc14f2406a8)
+
 - So the commands work different in each version. Version 2 is default. However, we will use version 3.
 - So set an environment variable, etcdcuddle_api, to three Otherwise, the below commands won't work.
 - Run the etcd cuddle put command and specify the key as name and value as John.
 - To retrieve data, run the etcd cuddle get command with the key name, and it returns the value John.
 - To get all keys, run the etcd cuddle get keys only command.
 - Going back to our design, how many nodes should our cluster have?
+
+![IMG_1773](https://github.com/user-attachments/assets/bece093b-0d91-44f6-b5a4-9ef1311b5620)
+
 - In an HA environment, as you can see, having one or two instances doesn't really make any sense, as losing one node in either case will leave you 
   without quorum and thus, render the cluster non-functional.
 - Hence, the minimum required nodes in an HA setup is three.

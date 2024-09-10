@@ -6002,7 +6002,7 @@ Article: Ingress
 - Users can access the application until things start to fail.
 - For example, a container or a pod on the worker note crashes.
 - Now if that pod was part of a replica set then the replication controller on the master needs to instruct the worker to load a new pod, but the master 
- is not available and so are the controllers and schedulers on the master.
+  is not available and so are the controllers and schedulers on the master.
 - There is no one to recreate the pod and no one to schedule it on nodes.
 - Similarly since the kube-apiserver is not available you cannot access the cluster externally through kube control tool or through API for management 
   purposes which is why you must consider multiple master nodes in a high availability configuration in your production environment.
@@ -6018,6 +6018,9 @@ Article: Ingress
 - So how does that work, running multiple instances of the same components, are they going to do the same thing twice?
 - How do they share the work among themselves?
 - Well that differs based on what they do.
+
+![IMG_1749](https://github.com/user-attachments/assets/ece45f9e-c127-4860-9f12-562e1b3f25a7)
+
 - Now we know that the API server is responsible for receiving requests and processing them or providing information about the cluster.
 - They work on one request at a time so the API servers on all cluster nodes can be alive and running at the same time in an active active-mode.
 - So far in this course we know that the kube control utility talks to the API server to get things done and we point the kube control utility to reach 
@@ -6034,10 +6037,16 @@ Article: Ingress
   necessary actions like creating a new pod when one fails, etc.
 - If multiple instances of these run in parallel then they might duplicate actions resulting in more pods than actually needed.
 - The same is true with scheduler.
+
+![IMG_1750](https://github.com/user-attachments/assets/a23eb959-3671-4120-9c56-d3fbf6441bd6)
+
 - As such, they must not run in parallel.
 - They run in an active standby mode. So then who decides which among the two is active and which is passive?
 - This is achieved through a leader election process.
 - So how does that work?
+
+![IMG_1751](https://github.com/user-attachments/assets/3b187d8a-1541-46ca-851b-a965555a6df4)
+
 - Let's look at controller manager for instance.
 - When a controller manager process is configured you may specify the leader elect option which is by default set to true with this option.
 - When the controller manager process starts it tries to gain a lease or a lock on an endpoint object in Kubernetes named as kube controller manager 
@@ -6052,17 +6061,26 @@ Article: Ingress
 - It's a good idea to go through that again.
 - Now just to quickly refresh your memory as we're going to discuss some more related topics to how etcd works in this lecture.
 - With etcd there are two topologies that you can configure in Kubernetes.
+
+![IMG_1752](https://github.com/user-attachments/assets/0f17579d-3efd-49b0-a362-5838cfcb0b5d)
+
 - One is as it looks here and the same architecture that we have been following throughout this course where etcd is part of the Kubernetes master nodes.
 - It's called as a stacked control plane nodes topology.
 - This is easier to set up and easier to manage and requires fewer nodes.
 - But if one node goes down both an etcd member and the control plane instances are lost and redundancy is compromised, the other is where etcd is 
   separated from the control plane nodes and run on its own set of servers.
+
+![IMG_1753](https://github.com/user-attachments/assets/8070a2dc-b237-459f-a5ab-4fd15918bc39)
+
 - This is a topology with external etcd servers.
 - Compared to the previous topology, this is less risky as a failed control plane node does not impact the etcd cluster and the data it stores.
 - However it is harder to set up and requires twice the number of servers for the external etcd nodes.
 - So remember the API server is the only component that talks to the etcd server and if you look into the API service configuration options we have a set 
   of options specifying where the etcd server is.
-- So regardless of the topology we use and wherever we configure at CD servers whether on the same server or on a separate server, ultimately we need to 
+
+![IMG_1754](https://github.com/user-attachments/assets/d738136a-d2ca-4af3-941a-3e1504fd6878)
+
+- So regardless of the topology we use and wherever we configure ETCD servers whether on the same server or on a separate server, ultimately we need to 
   make sure that the API server is pointing to the right address of the etcd servers.
 - Now remember etcd is a distributed system so the API server or any other component that wishes to talk to it can reach the etcd server at any of its 
   instances.

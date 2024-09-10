@@ -5845,3 +5845,63 @@ Article: Ingress
 - References:-
 - https://kubernetes.io/docs/concepts/services-networking/ingress
 - https://kubernetes.io/docs/concepts/services-networking/ingress/#path-types
+
+***
+## Designing a Kubernetes Cluster
+
+- We will about designing a Kubernetes cluster, Before you head into designing a cluster, you must ask the following questions.
+   1. What is the purpose of this cluster?
+      - Is it for learning or development or testing purpose or for hosting production grade applications?
+   2. What is the cloud adoption at your organization? or Do you prefer your platform to be managed by a cloud provider or a self hosted?
+   3. What kind of workloads are you going to run on this cluster?
+   4. How many applications are to be hosted on the cluster? Few or many?
+   5. What kind of applications are going to be hosted on the cluster, web applications or big data or analytics?
+   6. Depending on the kind of application, the resource requirements may vary.
+   7. What type of network traffic are these applications expecting, continuous heavy traffic or burst?
+
+- Well, let's try and break down some of these.
+- If you want to deploy a cluster for learning purposes then a solution based on minikube or a single node cluster deployed using kubeadm on local VMs or 
+  cloud providers like GCP or AWS should do.
+- We have deployed such a cluster in the beginner's course.
+- To deploy a cluster for development and testing purposes, a multi-node cluster with single master and multiple worker nodes would help.
+- Again, kubeadm is an appropriate tool, or if on managed cloud environments, then quickly provision a cluster using the Google container engine on GCP 
+  or AWS or AKS solution on Azure.
+- Let's talk about production level clusters.
+- For hosting production grade applications, a highly available multi-node cluster with multiple master nodes is recommended.
+- We look at more details about high availability setup with multiple master nodes later in this session.
+- Again, this can be set up with kubeadm or GCP or using kOps on AWS or other supportive platforms.
+- You can have up to 5,000 nodes in the cluster, a total of 150,000 pods in the cluster, 300,000 containers in total and up to 100 pods per node.
+- Now, depending on the size of your cluster, the resource requirement of your node varies.
+- Cloud service providers like GCP and AWS automatically selects the right size nodes for you based on the number of nodes in the cluster.
+- This table shows the size of the instances and their resource specifications for specific number of nodes.
+- If you're deploying on-prem nodes, then you could probably start with these numbers as space.
+- Cloud or on-prem, we've already discussed that all of these deployment options are available in any environment.
+- For on-prem, kube admin is a very useful tool. Google container Engine makes provisioning Kubernetes clusters on GCP very easy.
+- It comes with a one click cluster upgrade feature that makes it very easy to maintain the cluster.
+- koPs is a nice tool to deploy Kubernetes cluster on AWS. And the Azure Kubernetes service or AKS helps in managing the hosted Kubernetes environment on 
+  Azure.
+- Depending on the workloads configured, your node and disconfigurations will differ.
+- For high performance workloads, rely on SSD-backed storage.
+- For multiple concurrent access, consider network-based storage.
+- For shared access to volumes across multiple pods, consider persistence storage volumes that we discussed in the storage section.
+- Consider defining different classes of storage and allocating the right class to the right applications.
+- The nodes forming at Kubernetes cluster can be physical or virtual.
+- In our case, we will be deploying virtual machines on virtual box environments as nodes of our cluster.
+- You may choose to deploy on physical machines or virtual machines or cloud environments like GCP, AWS, Azure, or any other platform of your choice.
+- We will be building a cluster with three nodes, one master and two worker nodes.
+- Now, we know that master nodes are for hosting controlling components like the QAPs server at CD server and others. While worker nodes are for hosting 
+  workloads.
+- However, this is not a strict requirement, the master nodes are also considered as nodes and can host workloads.
+- As a best practice, it is recommended to dedicate master nodes for controlling components only, especially in a production environment.
+- Deployment tools like kubeadm prevent workloads from being hosted on master nodes by adding a taint to the master node.
+- You must use 64 bit Linux operating system for nodes.
+- Another thing to note is that typically you have all the control plane components on the master nodes.
+- However, in large clusters, you may choose to separate the etcd clusters from the master node to its own cluster nodes.
+- We will discuss more about the different apologies for that in the upcoming lecture when we talk about high availability setup.
+- Well, those are some of the considerations for designing a Kubernetes cluster.
+- Refer to the links in the references section for more details and some interesting reads.
+- Well, that's it for this lecture.
+- Well, before you go, from a certification exam standpoint, there's really nothing much you need to remember from this section.
+- You don't have to memorize the numbers that we discussed, as these are available in the documentation page.
+- Well, we'll get into more interesting topics in the upcoming lectures in this section, where we will provision an actual cluster from scratch by 
+  ourselves.

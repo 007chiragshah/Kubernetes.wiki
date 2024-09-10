@@ -5921,8 +5921,11 @@ Article: Ingress
 
 - In this lecture, we talk about the different choices available for the infrastructure hosting a Kubernetes cluster.
 - In the previous lecture, we discussed about the various options we have in deploying a Kubernetes cluster.
-- Let's look at it in a bit more detail here. Kubernetes can be deployed on various systems in different ways,
-- starting with your laptops to physical or virtual servers within your organization as well as those in the cloud.
+
+![IMG_1744](https://github.com/user-attachments/assets/373886bb-04a9-4a8f-ad89-3ab87eb55dce)
+
+- Let's look at it in a bit more detail here. Kubernetes can be deployed on various systems in different ways, starting with your laptops to physical or 
+  virtual servers within your organization as well as those in the cloud.
 - Depending on your requirements, your cloud ecosystem, and the kind of applications you wish to deploy, you may choose one of these solutions.
 - On a laptop or a local machine, there are a number of ways to get started.
 - First of all, on a supported Linux machine, you can get started with installing the binaries manually and setting up a local cluster.
@@ -5934,6 +5937,9 @@ Article: Ingress
 - There are also solutions available to run Kubernetes components as Docker containers on Windows VMs. But remember, even then, the Docker images are 
   Linux based, and under the hoods, they're run on a small Linux OS created by HyperV for running Linux Docker containers.
 - So what are some of the solutions available to easily get started with Kubernetes on a local machine?
+
+![IMG_1745](https://github.com/user-attachments/assets/18fc3d22-9317-4140-9135-c268fe6e9b45)
+
 - Minikube deploys a single node cluster easily. It relies on one of the virtualization software like Oracle VirtualBox to create virtual machines that 
   run the Kubernetes cluster components.
 - We have seen this in the beginner's course.
@@ -5945,6 +5951,9 @@ Article: Ingress
 - Again, deploying a Kubernetes cluster locally on a laptop is usually for learning, testing, and development purposes.
 - For production purposes, there are many ways to get started with a Kubernetes cluster, both in a private or a public cloud environment.
 - I would categorize them as turnkey solutions, or hosted or managed solutions.
+
+![IMG_1746](https://github.com/user-attachments/assets/9784bb97-1a38-4191-a521-add4c28c7dc9)
+
 - Turnkey solutions are where you provision the required VMs, and use some kind of tools or scripts to configure Kubernetes cluster on them.
 - At the end of the day, you are responsible for maintaining those VMs and patching them and upgrading them, et cetera.
 - But cluster management and maintenance are mostly made easy using these tools and scripts.
@@ -5954,6 +5963,9 @@ Article: Ingress
 - The VMs are maintained by the provider, for example, Google Container Engine lets you deploy a Kubernetes cluster in a matter of minutes without you 
   having to perform any configuration by yourself.
 - Let us look at some of the turnkey solutions.
+
+![IMG_1747](https://github.com/user-attachments/assets/a088a0ff-df4b-48e1-94e6-24f6fb025efe)
+
 - OpenShift is a popular on-prem Kubernetes platform by Red Hat.
 - For those of you who may not be familiar, OpenShift is an open source container application platform and is built on top of Kubernetes.
 - It provides a set of additional tools and a nice GUI to create and manage Kubernetes constructs and easily integrate with CI/CD pipelines, et cetera.
@@ -5968,6 +5980,9 @@ Article: Ingress
 - These are few of the many Kubernetes certified solutions.
 - While there are many more, so check them out in the Kubernetes documentation page.
 - Let us look at some of the hosted solutions.
+
+![IMG_1748](https://github.com/user-attachments/assets/495b457d-d0e5-4e9e-9080-fb84772825f7)
+
 - Google Container Engine is a very popular Kubernetes as a service offering on Google Cloud platform.
 - OpenShift Online is an offering from Red Hat where you gain access to a fully functional Kubernetes cluster online.
 - Azure has the Azure Kubernetes Service.

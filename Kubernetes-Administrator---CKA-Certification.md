@@ -5870,6 +5870,9 @@ Article: Ingress
 - For hosting production grade applications, a highly available multi-node cluster with multiple master nodes is recommended.
 - We look at more details about high availability setup with multiple master nodes later in this session.
 - Again, this can be set up with kubeadm or GCP or using kOps on AWS or other supportive platforms.
+
+![IMG_1741](https://github.com/user-attachments/assets/8a0f4c71-1113-4319-b4f6-12a5a4f47c6a)
+
 - You can have up to 5,000 nodes in the cluster, a total of 150,000 pods in the cluster, 300,000 containers in total and up to 100 pods per node.
 - Now, depending on the size of your cluster, the resource requirement of your node varies.
 - Cloud service providers like GCP and AWS automatically selects the right size nodes for you based on the number of nodes in the cluster.
@@ -5895,7 +5898,13 @@ Article: Ingress
 - As a best practice, it is recommended to dedicate master nodes for controlling components only, especially in a production environment.
 - Deployment tools like kubeadm prevent workloads from being hosted on master nodes by adding a taint to the master node.
 - You must use 64 bit Linux operating system for nodes.
+
+![IMG_1742](https://github.com/user-attachments/assets/5002c781-8a7b-4532-bd50-ddce70f3e336)
+
 - Another thing to note is that typically you have all the control plane components on the master nodes.
+
+![IMG_1743](https://github.com/user-attachments/assets/56b30d13-ca52-4de0-87f7-6d9cca59db86)
+
 - However, in large clusters, you may choose to separate the etcd clusters from the master node to its own cluster nodes.
 - We will discuss more about the different apologies for that in the upcoming lecture when we talk about high availability setup.
 - Well, those are some of the considerations for designing a Kubernetes cluster.

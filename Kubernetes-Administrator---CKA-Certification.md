@@ -6289,6 +6289,9 @@ Article: Ingress
   the components point to each other and setting up certificates to make it work is a tedious task.
 - The kubeadm tool helps us by taking care of all of these tasks.
 - Let's go through the steps to set up a Kubernetes cluster using the kubeadm tool at a high level.
+
+![IMG_1788](https://github.com/user-attachments/assets/78791bf2-5e49-4cdc-9884-72a0ebc4376d)
+
 - First, you need to have multiple systems or VMs provisioned. So we're gonna need a couple of nodes for our Kubernetes cluster.
 - These can be once again physical or virtual machines and in the next video, in the demo,
 - we'll actually go over how to set this up on your laptop and you'll see that it's gonna be actually very easy.

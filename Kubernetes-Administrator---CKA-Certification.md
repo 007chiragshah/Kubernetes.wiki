@@ -6343,3 +6343,20 @@ Article: Ingress
 - Check the logs of the DB pod and look for any errors in the database.
 - There are some more tips documented in the Kubernetes documentation page for troubleshooting applications.
 - This will help in upcoming practice test as well as in the exam.
+
+## Controlplane Failure
+- Instructor: In this lecture, we will see different ways of troubleshooting control plane failures.
+- We start by checking the status of the notes in the cluster, see if they're all healthy.
+- Then check the status of the pods running on the cluster.
+- If we had control plane components deployed as pods in case of a cluster deployed with the Kubeadm tool then we can check to make sure that the pods in 
+  the cube system name space are running.
+- Or else if the control plane components are deployed as services as in our case.
+- Then check the status of the services such as the kube APA server, the controller manager and scheduler on the master nodes and the kubelet and the 
+  kube proxy service on the worker notes.
+- Next, check the logs of the control plane components.
+- Again, in case of Kubeadm, use the cube control logs command to view the logs of pods hosting the control plane components.
+- In case of services configured natively on the master nodes, view the service logs using the hosts logging solution.
+- In our case, we could use the journal control utility to view the kube API server's logs.
+- This should be a good start.
+- For more tips, refer to the Kubernetes documentation page for troubleshooting clusters.
+- This will help in the upcoming practice test as well as in the exam.

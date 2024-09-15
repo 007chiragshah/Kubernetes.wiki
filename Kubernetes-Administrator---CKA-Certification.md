@@ -6325,18 +6325,31 @@ Article: Ingress
 - Depending on how much you know about the failure, you may choose to start from either end of this map.
 - But remember to check every object and link in this map until you find the root cause of the issue.
 - Say, in our case, users report some issue with accessing the application.
+
+![IMG_1808](https://github.com/user-attachments/assets/121da0d2-4205-4f13-81ce-411e95125d99)
+
 - First, we start with the application front end.
 - Use standard ways of testing if your application is accessible.
+
+![IMG_1809](https://github.com/user-attachments/assets/43b8f668-7c8d-4b94-971f-c4534b6ef76d)
+
 - If it's a web application, check if the web server is accessible on the IP of the node port using cURL.
 - Next, check the service. Has it discovered endpoints for the web pod?
 - In this case, it did, but if it did not, then you might want to check the service to pod discovery. 
 - Compare the selectors configured on the service to the ones on the pod.
-- Make sure that they match. Next, check the pod itself and make sure it is in a running state.
+- Make sure that they match. 
+
+![IMG_1810](https://github.com/user-attachments/assets/df4fe625-36ed-44a2-aae1-e27130f096b7)
+
+- Next, check the pod itself and make sure it is in a running state.
 - The status of the pod as well as the number of restarts can give you an idea of whether the application on the pod is running or is getting restarted.
 - Check the events related to the pod using the described command.
 - Check the logs of the application using the logs command.
 - If the pod is restarting due to a failure, then the logs in the current version of the pod that's running the current version of the container
   may not reflect why it failed the last time.
+
+![IMG_1811](https://github.com/user-attachments/assets/c581d1d2-1103-4332-a65f-a7125c426927)
+
 - So you either have to watch these logs using the dash F option and wait for the application to fail again, or use the previous option to view the logs
   of a previous pod.
 - Next, check the status of the DB service as before and finally, check the DB pod itself.
@@ -6345,17 +6358,32 @@ Article: Ingress
 - This will help in upcoming practice test as well as in the exam.
 
 ## Controlplane Failure
-- Instructor: In this lecture, we will see different ways of troubleshooting control plane failures.
-- We start by checking the status of the notes in the cluster, see if they're all healthy.
+- In this lecture, we will see different ways of troubleshooting control plane failures.
+
+![IMG_1813](https://github.com/user-attachments/assets/5d7458aa-1abb-4976-b799-0228addcbf69)
+
+- We start by checking the status of the nodes in the cluster, see if they're all healthy.
 - Then check the status of the pods running on the cluster.
+
+![IMG_1814](https://github.com/user-attachments/assets/6f86e805-bacb-4d6a-9bb5-58b1aeb61f1b)
+
 - If we had control plane components deployed as pods in case of a cluster deployed with the Kubeadm tool then we can check to make sure that the pods in 
   the cube system name space are running.
 - Or else if the control plane components are deployed as services as in our case.
+
+![IMG_1815](https://github.com/user-attachments/assets/9265a8eb-ee0e-44c2-b17e-6f2a840e918a)
+
 - Then check the status of the services such as the kube APA server, the controller manager and scheduler on the master nodes and the kubelet and the 
   kube proxy service on the worker notes.
+
+![IMG_1818](https://github.com/user-attachments/assets/511b897e-c294-4068-92c3-e353a6067fd4)
+
 - Next, check the logs of the control plane components.
 - Again, in case of Kubeadm, use the cube control logs command to view the logs of pods hosting the control plane components.
 - In case of services configured natively on the master nodes, view the service logs using the hosts logging solution.
+
+![IMG_1819](https://github.com/user-attachments/assets/28a1a2c6-49cf-4e8b-b17e-ca571d8796db)
+
 - In our case, we could use the journal control utility to view the kube API server's logs.
 - This should be a good start.
 - For more tips, refer to the Kubernetes documentation page for troubleshooting clusters.

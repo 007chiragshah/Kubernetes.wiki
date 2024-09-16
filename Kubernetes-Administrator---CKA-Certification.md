@@ -6388,3 +6388,27 @@ Article: Ingress
 - This should be a good start.
 - For more tips, refer to the Kubernetes documentation page for troubleshooting clusters.
 - This will help in the upcoming practice test as well as in the exam.
+
+## Worker node failure
+- we'll see different ways of troubleshooting worker node failures.
+- Again, we start by checking the status of the nodes in the cluster.
+- Are they reported as ready or not ready? If they're reported as not ready, check details about the nodes using the kube control describe node command.
+
+- Each node has a set of conditions that can point us in a direction as to why a node might have failed.
+- Depending on the status, they are either set to true or false or unknown.
+- When the node is out of disc space, the out of disc flag is set to true.
+- When a node is out of memory, the memory pressure flag is set to true.
+- When the disc capacity is low, the disc pressure flag is set to true.
+- Similarly, when there are too many processes, the PID pressure flag is set to true.
+- And finally, if the node as a whole is healthy, the ready flag is set to true.
+- When a worker node stops communicating with the master, maybe due to a crash, these statuses are set to unknown.
+- This can indicate a possible loss of a node. Check the last heartbeat time field to find out the time when the node might have crashed.
+- In such cases, proceed to checking the status of the node itself.
+- If the node is online at all or is crashed.
+- If it's crashed, bring it back up. Check for possible CPU memory and disc space on the nodes.
+- Check the status of the kubelet.
+- Check the kubelet logs for possible issues.
+- Check the kubelet certificates.
+- Ensure they're not expired, and they're part of the right group, and that the certificates are issued by the right CA.
+- Well, that's it for this lecture.
+- Head over to the practice test and practice fixing broken clusters.
